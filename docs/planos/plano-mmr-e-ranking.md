@@ -281,7 +281,7 @@ Com as opções recomendadas. Se o Gabriel marcar outra, ajuste a linha correspo
 | Auditoria | `src/lib/audit-actions.ts` | **altera**: sai `STARS_REVISED`. Linhas antigas do banco de dev aparecem com a chave crua (`AuditTable` já cai nela); produção nunca teve essa ação. Ficam as quatro `RATING_*`. |
 | Rótulos | `src/lib/labels.ts` | **fica** (`formatStars` continua útil). |
 | Schema e migration | `prisma/schema.prisma`, `prisma/migrations/<ts>_mmr_sem_estrelas/` | ver 0.6. |
-| Capturas | `docs/verificacao-mmr/` | `git rm` de `revisao-estrelas.jpg` e `sorteio-mmr-medio.jpg`; refazer `ranking-geral-jogador.jpg`, `ranking-geral-organizador-375px.jpg`, `ficha-com-mmr.jpg` e `ficha-decomposicao.jpg`; novas `avaliar-jogadores.jpg` e `sorteio-estrelas.jpg`. |
+| Capturas | `docs/verificacoes/mmr/` | `git rm` de `revisao-estrelas.jpg` e `sorteio-mmr-medio.jpg`; refazer `ranking-geral-jogador.jpg`, `ranking-geral-organizador-375px.jpg`, `ficha-com-mmr.jpg` e `ficha-decomposicao.jpg`; novas `avaliar-jogadores.jpg` e `sorteio-estrelas.jpg`. |
 
 No fim, esta busca precisa voltar vazia fora de `prisma/migrations/` e de `docs/`:
 
@@ -1791,7 +1791,7 @@ Ao final de cada etapa:
 1. `npm run typecheck` sem erros.
 2. `npm test` passando, incluindo `tests/mmr.test.ts` e `tests/team-balancer.test.ts` (que vai precisar de ajuste nos números absolutos por causa de D12).
 3. `npx prisma migrate dev` aplicando a migration limpa, e `npx prisma migrate deploy` num banco zerado também.
-4. No navegador, percorra os cenários BDD. Teste em largura de celular (375px). Screenshots dos estados principais em `docs/verificacao-mmr/` (`ranking-geral.png`, `ranking-calibracao.png`, `ficha-com-mmr.png`, `ficha-decomposicao.png`, `stats-pelada-delta.png`, `revisao-estrelas.png`, `sorteio-mmr-medio.png`).
+4. No navegador, percorra os cenários BDD. Teste em largura de celular (375px). Screenshots dos estados principais em `docs/verificacoes/mmr/` (`ranking-geral.png`, `ranking-calibracao.png`, `ficha-com-mmr.png`, `ficha-decomposicao.png`, `stats-pelada-delta.png`, `revisao-estrelas.png`, `sorteio-mmr-medio.png`).
 
 **Verificação específica da fórmula** (a parte que mais importa):
 

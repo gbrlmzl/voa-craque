@@ -33,7 +33,7 @@
 | Runner | `vitest.config.ts`, `npm test` = `vitest run` | Ambiente `node`, só `tests/**/*.test.ts`. |
 | Testes | `tests/*.test.ts` (23 arquivos, ~3.500 linhas) | Só módulos puros de `src/lib` (MMR, motor da partida, substituição, sorteio, tokens, rotas de auth, etc.). Nenhum teste de componente, hook, route handler, service, Server Action ou proxy. Nenhum teste toca o banco. |
 | Cobertura | — | Não é medida. Não há `@vitest/coverage-*` instalado. |
-| E2E | — | Não existe. A verificação de cada plano é manual, com prints em `docs/verificacao-*`. |
+| E2E | — | Não existe. A verificação de cada plano é manual, com prints em `docs/verificacoes/*`. |
 | CI | `.github/workflows/deploy.yml` | Só em push na `main`: job `test` (`npm ci`, `prisma generate`, `typecheck`, `npm test`) → `build` (imagem arm64 no ECR) → `deploy` (SSM). Não roda em pull request. |
 
 ### Tamanho de cada camada (o denominador da cobertura)
@@ -610,7 +610,7 @@ Branch `test/suite-jest-cypress` a partir da `main`. Um commit por linha, mensag
 | | `test(e2e): organizador, times e ao vivo` | 5 seguintes | |
 | | `test(e2e): ranking, perfil e admin` | 3 últimas | |
 | | `ci: job cypress-e2e e deploy depende da suíte` | | |
-| **7. Documentação** | `docs: como rodar e escrever testes` | seção "Testes" no `README.md` e `docs/guia-de-testes.md` (convenções da seção 2, helpers, como criar cenário E2E) | |
+| **7. Documentação** | `docs: como rodar e escrever testes` | seção "Testes" no `README.md` e `docs/guias/guia-de-testes.md` (convenções da seção 2, helpers, como criar cenário E2E) | |
 
 Depois de cada fase, atualizar a tabela 11.2 e subir o `coverageThreshold` (catraca, 5.4).
 
@@ -672,7 +672,7 @@ E no GitHub: um PR de teste que reduz a cobertura (deve falhar) e o PR final (de
 
 ## 13. Relatório final
 
-Ao terminar, o executor escreve em `docs/verificacao-testes/relatorio.md`:
+Ao terminar, o executor escreve em `docs/verificacoes/testes/relatorio.md`:
 
 1. Cada decisão aplicada (D1 a D10) e qualquer desvio, com o motivo.
 2. A tabela 11.2 preenchida e o relatório de cobertura por pasta (`text-summary` + tabela por diretório).

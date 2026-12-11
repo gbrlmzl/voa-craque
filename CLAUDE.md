@@ -2,7 +2,7 @@
 
 App web de gestão de peladas de futsal: inscrição com pagamento, sorteio de times equilibrados,
 painel ao vivo operado pelo organizador no celular e ranking (MMR). O [README.md](README.md) tem o
-resumo do produto, seeds e variáveis de ambiente; o [docs/guia-de-testes.md](docs/guia-de-testes.md),
+resumo do produto, seeds e variáveis de ambiente; o [docs/guias/guia-de-testes.md](docs/guias/guia-de-testes.md),
 como rodar e escrever testes. Este arquivo guarda o que **não** dá para ler no código: padrões
 de trabalho e armadilhas que já custaram retrabalho.
 
@@ -49,27 +49,39 @@ por concluída.
 - **Idioma:** textos de interface em português **com** acentos. Comentários de código em
   português **sem** acentos, no tom dos existentes, e só onde o código não é óbvio.
 
-## Como trabalhar com os planos (`docs/plano-*.md`)
+## Organização do `docs/`
 
-As funcionalidades nascem de um plano em `docs/plano-*.md` (e às vezes de um prompt em
-`docs/prompt-*.md`). O plano é a especificação:
+| Pasta | O que vai nela |
+| --- | --- |
+| `docs/arquitetura/` | como o sistema funciona: arquitetura, jornadas e decisões de desenho |
+| `docs/planos/` | `plano-*.md`, a especificação de cada funcionalidade |
+| `docs/prompts/` | `prompt-*.md`, pedidos curtos que não chegaram a virar plano |
+| `docs/guias/` | guias de padrões e de como trabalhar (ex.: `guia-de-testes.md`) |
+| `docs/verificacoes/<assunto>/` | screenshots e relatório da verificação de cada funcionalidade |
+
+Arquivo novo vai na pasta do seu tipo; links entre documentos são relativos (`../planos/...`).
+
+## Como trabalhar com os planos (`docs/planos/plano-*.md`)
+
+As funcionalidades nascem de um plano em `docs/planos/plano-*.md` (e às vezes de um prompt em
+`docs/prompts/prompt-*.md`). O plano é a especificação:
 
 1. **As decisões escolhidas são as marcadas com `[x]`**, não as que dizem "(recomendado)": o
    Gabriel move o `x` para contrariar a recomendação e às vezes escreve uma opção nova embaixo da
    decisão. Antes da primeira edição, liste cada decisão (D1, D2, ...) com a opção `[x]`
-   (`grep -n '\[x\]' docs/plano-....md`), construa a partir dessa lista e confira de novo antes do
+   (`grep -n '\[x\]' docs/planos/plano-....md`), construa a partir dessa lista e confira de novo antes do
    relatório final. Já houve retrabalho por seguir o "recomendado" com o `x` em outra opção.
 2. Os **cenários BDD são critério de aceite**: todos precisam ser verdadeiros no fim.
 3. Se o código contradisser uma premissa do plano, **pare e pergunte** antes de seguir outro caminho.
 4. Detalhes que o plano não cobre: decida, siga e registre no relatório final.
 5. Siga a ordem de etapas e os commits sugeridos pelo plano.
 6. Verificação no navegador: percorra os cenários, tire screenshots dos estados principais e
-   salve em `docs/verificacao-<assunto>/`.
+   salve em `docs/verificacoes/<assunto>/`.
 7. **Relatório final:** decisões seguidas (e as que não puderam ser), lista de commits, cenários
    verificados com screenshots (e os que falharam, com motivo), decisões tomadas por conta
    própria, limitações conhecidas e sugestões de próximas tarefas.
 
-Os planos **vão para o git**: commite o `docs/plano-*.md` da funcionalidade na mesma branch que a
+Os planos **vão para o git**: commite o `docs/planos/plano-*.md` da funcionalidade na mesma branch que a
 implementa, num commit `docs(...)` próprio.
 
 ## Git
@@ -111,7 +123,7 @@ implementa, num commit `docs(...)` próprio.
 - `cy.screenshot` em component test headless dá timeout: use `--headed` (spec temporário em
   `cypress/component/`, apagado depois).
 - Bugs conhecidos que os testes encontraram e ainda não foram corrigidos estão em
-  `docs/verificacao-testes/relatorio.md`.
+  `docs/verificacoes/testes/relatorio.md`.
 
 ## Ambiente local: armadilhas
 

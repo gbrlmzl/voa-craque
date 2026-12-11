@@ -1,8 +1,8 @@
 # Guia de testes
 
 Como rodar, como escrever e o que cada camada cobre. A especificação que originou esta suíte
-está em [plano-testes-automatizados.md](plano-testes-automatizados.md); o resultado da execução,
-em [verificacao-testes/relatorio.md](verificacao-testes/relatorio.md).
+está em [plano-testes-automatizados.md](../planos/plano-testes-automatizados.md); o resultado da execução,
+em [verificacao-testes/relatorio.md](../verificacoes/testes/relatorio.md).
 
 ## Mapa
 

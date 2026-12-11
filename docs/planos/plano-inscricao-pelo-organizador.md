@@ -547,7 +547,7 @@ Ao final de cada etapa:
 
 1. `npm run typecheck` sem erros.
 2. `npm test` passando (incluindo `tests/admin-registration.test.ts`).
-3. No navegador, percorra os cenários BDD. Teste em largura de celular (375px). Tire screenshots dos estados principais e salve em `docs/verificacao-inscricao-organizador/` (ex.: `modal-aberto.png`, `modal-selecionados.png`, `toast-desfazer.png`, `aviso-reserva.png`, `remover-confirmacao.png`).
+3. No navegador, percorra os cenários BDD. Teste em largura de celular (375px). Tire screenshots dos estados principais e salve em `docs/verificacoes/inscricao-organizador/` (ex.: `modal-aberto.png`, `modal-selecionados.png`, `toast-desfazer.png`, `aviso-reserva.png`, `remover-confirmacao.png`).
 
 Ambiente local (Windows), coisas que já custaram tempo:
 

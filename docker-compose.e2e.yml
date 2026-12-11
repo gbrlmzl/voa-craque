@@ -3,7 +3,7 @@
 # ficam vazias. O Cypress roda no host e fala com o app em http://localhost:3100; as tasks (cenario,
 # sessao, link de redefinicao) falam com o banco em localhost:${E2E_DB_PORT}.
 #
-# Uso (ver docs/guia-de-testes.md):
+# Uso (ver docs/guias/guia-de-testes.md):
 #   npm run e2e:up      # build da imagem (se preciso), sobe db + app e espera o healthcheck
 #   npm run cy:run      # ou cy:open
 #   npm run e2e:down    # derruba e apaga o banco

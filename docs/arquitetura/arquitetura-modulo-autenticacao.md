@@ -17,7 +17,7 @@ Dois cenários, com a mesma espinha dorsal:
 | | Cenário A — API embutida no Next.js | Cenário B — API externa |
 | :-- | :-- | :-- |
 | Quem guarda os dados | O próprio Next (Route Handlers, Server Actions, Prisma) | Um serviço separado (Express, Nest, Spring...) |
-| Implementação de referência | **Voa Craque** (este repositório) | **CRONOS** (`docs/arquitetura-autenticacao-e-autorizacao.md`) |
+| Implementação de referência | **Voa Craque** (este repositório) | **CRONOS** (`docs/arquitetura/arquitetura-autenticacao-e-autorizacao.md`) |
 | Biblioteca de auth | Auth.js v5 (`next-auth@5`) no Next | Passport/openid-client na API; o Next só repassa |
 | Quem emite a sessão | O Next | A API |
 
@@ -1010,9 +1010,9 @@ desarmaria a proteção sem nenhum teste acusar.
 - `src/proxy.ts`, `src/auth.ts`, `src/lib/auth/*`, `src/lib/session.ts`,
   `src/components/UserProvider.tsx`
 - `tests/auth-session.test.ts`, `tests/auth-support.test.ts`
-- `docs/arquitetura-autenticacao-e-autorizacao.md` — o módulo do CRONOS (Cenário B), fonte das
+- `docs/arquitetura/arquitetura-autenticacao-e-autorizacao.md` — o módulo do CRONOS (Cenário B), fonte das
   decisões `SEC-xx`
-- `docs/refatoracao-contexto-usuario.md` — a medição e o raciocínio da promise no contexto
+- `docs/arquitetura/refatoracao-contexto-usuario.md` — a medição e o raciocínio da promise no contexto
 
 **Next.js 16** (a documentação vem no pacote: `node_modules/next/dist/docs/01-app/`)
 

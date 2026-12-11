@@ -4,7 +4,7 @@
 >
 > **Para o Sonnet (executor):** este documento é a especificação. Siga as opções marcadas com `[x]` na seção 2. Os cenários BDD são critérios de aceite: cada um precisa ser verdadeiro ao final. Se o código contradisser alguma premissa daqui, pare e pergunte antes de seguir por outro caminho. Detalhes de implementação que o documento não cobre, decida, siga e registre no relatório final.
 
-> **Revisão de 25/10/2026 (estado da `main` em `ff672d2`):** o plano do MMR (`docs/plano-mmr-e-ranking.md`) foi executado e mergeado na `main` pelo PR #14. O que isso mudou aqui:
+> **Revisão de 25/10/2026 (estado da `main` em `ff672d2`):** o plano do MMR (`docs/planos/plano-mmr-e-ranking.md`) foi executado e mergeado na `main` pelo PR #14. O que isso mudou aqui:
 >
 > - **D12 resolvida:** a branch sai da `main`. O selo MVP (`GameDayPlayerStats.mvp`) já está lá.
 > - **`buildGameDayStats(gameDayId, { canSeeMmr })`** agora recebe opções e devolve `mvp` e `mmrDelta` (F6).
@@ -280,7 +280,7 @@ Funcionalidade: Placar estável no painel ao vivo
 
 ## F2. Inscrever e remover jogadores (já existe)
 
-O organizador já inscreve jogadores com conta (botão "Inscrever jogadores", modal com busca e seleção múltipla) e já remove inscrições (lixeira no modal "Pagamentos", bloqueada se o jogador está num time ou já jogou). Isso entrou na `main` pelo PR #13, a partir de `docs/plano-inscricao-pelo-organizador.md`. O Gabriel confirmou que o item está resolvido. **Nada a fazer aqui.**
+O organizador já inscreve jogadores com conta (botão "Inscrever jogadores", modal com busca e seleção múltipla) e já remove inscrições (lixeira no modal "Pagamentos", bloqueada se o jogador está num time ou já jogou). Isso entrou na `main` pelo PR #13, a partir de `docs/planos/plano-inscricao-pelo-organizador.md`. O Gabriel confirmou que o item está resolvido. **Nada a fazer aqui.**
 
 ---
 
@@ -1300,7 +1300,7 @@ Crie `feat/placar-perfil-data-e-story` a partir da `main` (D12 resolvida). A ord
 
 Commits pequenos, mensagens em português no estilo do histórico (`feat(live): ...`). **Não faça push nem abra PR**; o Gabriel revisa antes.
 
-**Não inclua nos commits:** este plano, `docs/figma-export/`, `docs/plano-goleiro-fixo-na-trave.md`, `docs/plano-inscricao-pelo-organizador.md`, `docs/plano-mmr-e-ranking.md` e qualquer mudança sem commit que não seja deste plano. Use `git add` com caminhos explícitos.
+**Não inclua nos commits:** este plano, `docs/figma-export/`, `docs/planos/plano-goleiro-fixo-na-trave.md`, `docs/planos/plano-inscricao-pelo-organizador.md`, `docs/planos/plano-mmr-e-ranking.md` e qualquer mudança sem commit que não seja deste plano. Use `git add` com caminhos explícitos.
 
 ---
 
@@ -1310,10 +1310,10 @@ Ao final de cada funcionalidade:
 
 1. `npm run typecheck` sem erros.
 2. `npm test` passando (incluindo os testes novos `calendar`, `leave-guard`, `upload-rules`, `story-summary`, `gameday-lifecycle` e, com D16 = B, `pix-key`).
-3. No navegador, percorra os cenários BDD da funcionalidade em largura de celular (375px). Salve os screenshots em `docs/verificacao-placar-perfil-story/` (ex.: `f1-placar-pausada.png`, `f3-zoom-foto.png`, `f3-descartar-alteracoes.png`, `f4-folha-data.png`, `f5-padroes.png`, `f6-story.png`, `f7-iniciar-pelada.png`, `f7-acompanhar-desabilitado.png`, `f8-pix-obrigatoria.png`, `f9-previa-comprovante.png`, `f9-comprovante-preparado.png`, `f10-cancelar-pelada.png`, `f10-pelada-cancelada.png`).
+3. No navegador, percorra os cenários BDD da funcionalidade em largura de celular (375px). Salve os screenshots em `docs/verificacoes/placar-perfil-story/` (ex.: `f1-placar-pausada.png`, `f3-zoom-foto.png`, `f3-descartar-alteracoes.png`, `f4-folha-data.png`, `f5-padroes.png`, `f6-story.png`, `f7-iniciar-pelada.png`, `f7-acompanhar-desabilitado.png`, `f8-pix-obrigatoria.png`, `f9-previa-comprovante.png`, `f9-comprovante-preparado.png`, `f10-cancelar-pelada.png`, `f10-pelada-cancelada.png`).
 4. **F1:** registre no relatório as medidas (`getBoundingClientRect().x` e `width`) das três caixas do placar em cada estado, antes e depois da correção. Para simular a fonte sem algarismos fixos, injete no navegador `font-variant-numeric: normal` e uma fonte de algarismos proporcionais no placar e confira que os dígitos não andam.
 5. **F3:** confira na aba de rede que nenhum `POST /api/uploads` acontece ao escolher a foto, só ao salvar.
-6. **F6:** baixe o PNG gerado (ou leia o canvas com `toDataURL` pelo `javascript_tool`) e salve em `docs/verificacao-placar-perfil-story/f6-story.png`. Gere pelo menos três: com foto e selos, sem foto e sem gols, e com 11 partidas. Confira as faixas de 250px numa imagem com as faixas pintadas por cima (só para conferir; não deixe isso no código).
+6. **F6:** baixe o PNG gerado (ou leia o canvas com `toDataURL` pelo `javascript_tool`) e salve em `docs/verificacoes/placar-perfil-story/f6-story.png`. Gere pelo menos três: com foto e selos, sem foto e sem gols, e com 11 partidas. Confira as faixas de 250px numa imagem com as faixas pintadas por cima (só para conferir; não deixe isso no código).
 7. **F7 e F10:** passe uma pelada de teste por todo o ciclo: `OPEN` → sorteio (`TEAMS_SET`) → "Iniciar pelada" (`LIVE`, sem partida) → cancelar (D19 = B); e outra até o primeiro apito, conferindo que "Cancelar" some e "Encerrar" aparece. Confira o status no banco a cada passo e as entradas da auditoria. Na cancelada, confira que `ratedAt` e `ratingSkippedReason` ficam nulos, que nenhum `RatingChange` foi criado e que a aba Geral do `/ranking` não mudou. Na que chegou ao primeiro apito, encerre e confira o "MMR da pelada aplicado" (ou "não aplicado", se nenhuma partida terminou com escalação). Teste a visão do jogador com a sessão de `jogadorteste1`.
 8. **F9:** confira na aba de rede que nenhum `POST /api/uploads` acontece ao escolher, confirmar a prévia, abrir o olho ou tirar o comprovante; só ao tocar em "Confirmar inscrição", seguido do `POST /registrations`. Para entregar uma imagem ao `<input type="file">` no navegador embutido, use o caminho já conhecido (servidor local com CORS e `DataTransfer` montado por `javascript_tool`).
 
@@ -1338,7 +1338,7 @@ Anote no relatório se achar que algum destes merece uma tarefa própria, mas n�
 - Aviso de alterações não salvas em outros formulários (editar pelada, avaliar jogadores).
 - Trocar o seletor nativo dos filtros de data da auditoria.
 - Cartão de story para quem não jogou, ou para a pelada inteira (times e artilharia).
-- Mexer no painel além do placar (o plano do goleiro fixo, `docs/plano-goleiro-fixo-na-trave.md`, também mexe no painel; se ele for executado antes, ajuste F1 em cima dele).
+- Mexer no painel além do placar (o plano do goleiro fixo, `docs/planos/plano-goleiro-fixo-na-trave.md`, também mexe no painel; se ele for executado antes, ajuste F1 em cima dele).
 - Página da pelada atualizando sozinha pelo SSE quando o organizador inicia ou cancela (hoje ela é renderizada no servidor; o jogador vê a mudança ao recarregar).
 - Desfazer o "Iniciar pelada" (voltar de `LIVE` para `TEAMS_SET`). Com D19 = B, quem iniciou sem querer pode cancelar; com D19 = A, não há saída além de "Encerrar".
 - Reabrir uma pelada cancelada.

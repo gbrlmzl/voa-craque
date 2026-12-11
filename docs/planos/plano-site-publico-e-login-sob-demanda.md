@@ -212,7 +212,7 @@ Visitante abre o link da pelada (/game-days/abc)
 | `src/components/AppShell.tsx` + `src/hooks/useAppShell.ts` | altera | navegação de visitante (D6) |
 | `src/components/admin/SystemSettingsForm.tsx`, `src/hooks/useSystemSettingsForm.ts`, `src/lib/validation.ts`, `src/app/api/system/route.ts`, `src/app/(app)/admin/system/page.tsx` | altera | chave "Site privado" |
 | `src/app/layout.tsx` + `src/app/robots.ts` | altera / novo | só se D9 = A |
-| `docs/jornada-autenticacao-ate-inscricao.md`, `docs/arquitetura-autenticacao-e-autorizacao.md` | altera | atualizar a descrição das rotas e do retorno |
+| `docs/arquitetura/jornada-autenticacao-ate-inscricao.md`, `docs/arquitetura/arquitetura-autenticacao-e-autorizacao.md` | altera | atualizar a descrição das rotas e do retorno |
 
 ### Passo 1. Coluna nova e regra pura
 
@@ -425,7 +425,7 @@ Com D6 = B: só o botão do desktop muda; a tab "Perfil" fica, e a guarda de `/p
 
 ### Passo 12. Documentação
 
-Atualize, sem reescrever: `docs/jornada-autenticacao-ate-inscricao.md` (o visitante e o retorno) e `docs/arquitetura-autenticacao-e-autorizacao.md` (os tipos de rota e as guardas novas).
+Atualize, sem reescrever: `docs/arquitetura/jornada-autenticacao-ate-inscricao.md` (o visitante e o retorno) e `docs/arquitetura/arquitetura-autenticacao-e-autorizacao.md` (os tipos de rota e as guardas novas).
 
 ---
 
@@ -610,7 +610,7 @@ Ao final de cada etapa:
 
 1. `npm run typecheck` sem erros.
 2. `npm test` passando (incluindo `tests/site-access.test.ts` e os casos novos de `tests/auth-support.test.ts`).
-3. No navegador, percorra os cenários BDD. Teste em largura de celular (375px). Para os cenários de visitante, use uma aba sem cookies (apague `voacraque_*` ou use outra aba do navegador embutido depois de sair). Tire screenshots dos estados principais e salve em `docs/verificacao-site-publico/` (ex.: `visitante-pelada.png`, `visitante-quero-jogar.png`, `login-com-retorno.png`, `onboarding-retorno.png`, `visitante-tab-entrar.png`, `admin-site-publico.png`, `manutencao-vence.png`).
+3. No navegador, percorra os cenários BDD. Teste em largura de celular (375px). Para os cenários de visitante, use uma aba sem cookies (apague `voacraque_*` ou use outra aba do navegador embutido depois de sair). Tire screenshots dos estados principais e salve em `docs/verificacoes/site-publico/` (ex.: `visitante-pelada.png`, `visitante-quero-jogar.png`, `login-com-retorno.png`, `onboarding-retorno.png`, `visitante-tab-entrar.png`, `admin-site-publico.png`, `manutencao-vence.png`).
 
 Ambiente local (Linux), coisas que já custaram tempo:
 

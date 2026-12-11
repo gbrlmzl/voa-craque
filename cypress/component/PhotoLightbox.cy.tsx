@@ -46,7 +46,7 @@ describe("PhotoLightbox (imagem real)", () => {
     cy.findByRole("dialog").should("not.exist");
   });
 
-  // GAP (docs/verificacao-testes/relatorio.md, "Lacunas de acessibilidade"): o lightbox nao move o foco
+  // GAP (docs/verificacoes/testes/relatorio.md, "Lacunas de acessibilidade"): o lightbox nao move o foco
   // para o dialogo ao abrir nem o devolve ao botao ao fechar. Nao corrigido neste plano (secao 12).
   it.skip("devolve o foco ao botao que abriu", () => {
     cy.mount(<Harness />);

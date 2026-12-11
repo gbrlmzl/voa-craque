@@ -1,7 +1,7 @@
 # Relatório de execução: testes automatizados (Jest + Cypress)
 
-Execução de [plano-testes-automatizados.md](../plano-testes-automatizados.md) na branch `test/suite-jest-cypress`.
-Como rodar e escrever: [guia-de-testes.md](../guia-de-testes.md).
+Execução de [plano-testes-automatizados.md](../../planos/plano-testes-automatizados.md) na branch `test/suite-jest-cypress`.
+Como rodar e escrever: [guia-de-testes.md](../../guias/guia-de-testes.md).
 
 ## 1. Decisões aplicadas (D1 a D10) e desvios
 

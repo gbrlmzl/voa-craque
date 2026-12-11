@@ -91,7 +91,7 @@ dentro da Cloudflare — não existe IP público "cru" servindo a aplicação.
 ## 3. Região
 
 **`sa-east-1` (São Paulo)**, não `us-east-2` (onde está o Cronos). Critério: latência. O
-painel ao vivo da partida faz *polling* a cada segundo (ver `docs/arquitetura-modulo-autenticacao.md`
+painel ao vivo da partida faz *polling* a cada segundo (ver `docs/arquitetura/arquitetura-modulo-autenticacao.md`
 e o motor de partida em `src/lib/match-engine.ts`) e os jogadores estão no Brasil — `us-east-2`
 adiciona ~120-150ms de RTT desnecessários; `sa-east-1` fica na casa de 10-40ms. O custo sobe
 um pouco (`sa-east-1` costuma ser ~30-50% mais caro que regiões dos EUA), mas a diferença

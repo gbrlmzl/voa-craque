@@ -758,7 +758,7 @@ Trabalhe numa branch nova a partir do `main`: `feat/melhorias-painel-e-pelada`. 
 
 Commits pequenos, mensagens em português no estilo do histórico (`feat(live): ...`). **Não faça push nem abra PR**; o Gabriel revisa antes.
 
-**Não inclua nos commits** arquivos fora do escopo que já estão modificados ou não rastreados no working tree: a linha `dev:docker` no `package.json`, `docs/jornada-autenticacao-ate-inscricao.md`, `docs/plano-cache-e-compressao-foto.md`, `docs/prompt-substituicao-rapida.md`, `docs/verificacao-substituicao/` e este plano. Use `git add` com caminhos explícitos.
+**Não inclua nos commits** arquivos fora do escopo que já estão modificados ou não rastreados no working tree: a linha `dev:docker` no `package.json`, `docs/arquitetura/jornada-autenticacao-ate-inscricao.md`, `docs/planos/plano-cache-e-compressao-foto.md`, `docs/prompts/prompt-substituicao-rapida.md`, `docs/verificacoes/substituicao/` e este plano. Use `git add` com caminhos explícitos.
 
 ---
 
@@ -768,7 +768,7 @@ Ao final de cada funcionalidade:
 
 1. `npm run typecheck` sem erros.
 2. `npm test` passando (incluindo os testes novos `team-label` e `team-record`).
-3. No navegador, com o dev server da configuração `voacraque-dev` de `.claude/launch.json`, percorra os cenários BDD da funcionalidade. Tire screenshots dos estados principais e salve em `docs/verificacao-melhorias/` (ex.: `f1-retomar-destacado.png`, `f3-atalho-pausada.png`, `f4-modal-time.png`, `f5-modal-pagamentos.png`, `f6-refazer-desabilitado.png`). Teste em largura de celular (375px), que é o uso real.
+3. No navegador, com o dev server da configuração `voacraque-dev` de `.claude/launch.json`, percorra os cenários BDD da funcionalidade. Tire screenshots dos estados principais e salve em `docs/verificacoes/melhorias/` (ex.: `f1-retomar-destacado.png`, `f3-atalho-pausada.png`, `f4-modal-time.png`, `f5-modal-pagamentos.png`, `f6-refazer-desabilitado.png`). Teste em largura de celular (375px), que é o uso real.
 
 Ambiente local (Windows):
 

@@ -4,7 +4,7 @@ Como o Voa Craque mantém alguém logado: um cookie de sessão que é um **JWT d
 nenhuma linha no banco**, e um **refresh token opaco de 7 ou 30 dias (conforme o "Manter login"), guardado (só o hash) no banco**,
 que troca a sessão por uma nova sem pedir a senha de novo. Este documento descreve o que existe
 hoje no código; a proposta original, com o comparativo entre o modelo antigo e este, está em
-[`plano-sessao-jwt-stateless.md`](plano-sessao-jwt-stateless.md).
+[`plano-sessao-jwt-stateless.md`](../planos/plano-sessao-jwt-stateless.md).
 
 Ele substitui o protocolo de sessão rotativa com `SessionToken` descrito em
 [`arquitetura-modulo-autenticacao.md`](arquitetura-modulo-autenticacao.md) (seções 3, 4 e 7). O

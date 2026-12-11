@@ -86,7 +86,7 @@ describe("PATCH /api/players/[id]/evaluation (estrelas)", () => {
     expect(await prisma.auditLog.count({ where: { action: "PLAYER_STARS_SET" } })).toBe(1);
   });
 
-  // BUG (docs/verificacao-testes/relatorio.md, "Bugs encontrados"): starsSchema usa
+  // BUG (docs/verificacoes/testes/relatorio.md, "Bugs encontrados"): starsSchema usa
   // z.union([z.coerce.number(), z.null()]) e a coercao engole o null (Number(null) = 0),
   // que a faixa 1..5 recusa. O ramo "tirar a nota" da rota nunca roda. Nao corrigido aqui.
   it.failing("tirar a nota (null) apaga a nota e a data", async () => {
