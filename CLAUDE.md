@@ -69,8 +69,8 @@ As funcionalidades nascem de um plano em `docs/plano-*.md` (e às vezes de um pr
    verificados com screenshots (e os que falharam, com motivo), decisões tomadas por conta
    própria, limitações conhecidas e sugestões de próximas tarefas.
 
-Os planos e o `docs/figma-export/` são rascunhos do Gabriel e ficam **fora do git**: são entrada,
-não entrega. Nunca os commite.
+Os planos **vão para o git**: commite o `docs/plano-*.md` da funcionalidade na mesma branch que a
+implementa, num commit `docs(...)` próprio.
 
 ## Git
 
@@ -97,8 +97,11 @@ não entrega. Nunca os commite.
   testes com outro `DATABASE_URL`. `tests/setup/env.ts` zera S3, SMTP e Google.
 - Jest: o Prisma 7 precisa do `moduleNameMapper` `.mjs` -> `.js`; o jsdom não tem
   `fetch`/`Response`; `next/headers` e `after()` são mockados em `tests/setup/next-mocks.ts`.
-- `startLiveGameDay({ players })` monta times de 4 no E2E e de 6 no Jest (13 jogadores -> 1
-  reserva, 15 -> 3, 16 -> 0, 18 -> 3 times, um na fila).
+- No Jest, `startLiveGameDay({ players })` (`tests/helpers/factories.ts`) monta times de 4, com 12
+  jogadores por padrão e no máximo 5 times: 12 -> 3 times (1 na fila), 13 -> 3 times e 1 reserva,
+  15 -> 3 times e 3 reservas, 16 -> 4 times (2 na fila), 18 -> 4 times (2 na fila) e 2 reservas.
+- O E2E não usa esse helper: a pelada ao vivo vem de `aoVivo()` em `cypress/tasks/cenarios.ts`,
+  com 12 jogadores em 3 times de 4.
 - E2E: stack em `docker-compose.e2e.yml` (app em :3100, Postgres em 55434). Localmente rode com
   `--headed`: sem janela pintando, o Electron não dispara `requestAnimationFrame` e o streaming do
   Next nunca revela as páginas. Chromium via snap não funciona; Electron sim. Um spec só:
@@ -124,15 +127,15 @@ Valem para a máquina de desenvolvimento atual (Linux); confira se ainda se apli
 - Depois de mudar o schema, rode `prisma generate` com o `DATABASE_URL` do `.env`, ou o typecheck
   falha no campo novo. `prisma migrate dev` acrescenta duas linhas de comentário ao
   `migration_lock.toml`: desfaça com `git checkout`.
-- Line endings: `core.autocrlf=input`. Alguns arquivos ainda estão com CRLF na árvore (ex.:
-  `src/lib/substitution.ts`) e edições de várias linhas falham neles: normalize só o arquivo que
-  vai editar (`sed -i 's/\r$//' arquivo`), nunca em massa.
+- Line endings: o projeto usa LF (`core.autocrlf=input`). Edições de várias linhas falham em
+  arquivo com CRLF: se aparecer algum (`git ls-files --eol | grep w/crlf`), converta com
+  `sed -i 's/\r$//' arquivo`.
 - Um `.next` gerado no Windows quebra o Turbopack no Linux ("failed to create symlink"): apague e
   deixe gerar de novo.
 - Antes de testes no navegador que gravam dados, faça backup do banco de dev (`pg_dump`).
 - **Logins de teste** (só local, dos seeds): organizador `adminteste` / `adminteste`; jogadores
-  `jogadorteste1..19` (inscritos na pelada de teste) e `rankingteste01..30` (não inscritos em
-  nenhuma), senha `Senhapadraoteste`. Superadmin `super`, senha em `SUPERADMIN_PASSWORD` no `.env`.
+  `jogadorteste1..19` (inscritos na pelada de teste) e `rankingteste01..30` (sem inscrição em
+  pelada aberta), senha `Senhapadraoteste`. Superadmin `super`, senha em `SUPERADMIN_PASSWORD` no `.env`.
   A pelada de dev pode estar encerrada ("Fim de papo"): para ver modais do ao vivo sem mexer em
   dados, use um screenshot de component test do Cypress.
 
