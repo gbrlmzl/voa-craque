@@ -6,11 +6,16 @@ resumo do produto, seeds e variáveis de ambiente; o [docs/guias/guia-de-testes.
 como rodar e escrever testes. Este arquivo guarda o que **não** dá para ler no código: padrões
 de trabalho e armadilhas que já custaram retrabalho.
 
+<!-- Manutencao (comentario removido antes de chegar ao agente): este arquivo e carregado em toda
+sessao; a meta da documentacao oficial e ficar abaixo de 200 linhas. Antes de acrescentar uma
+linha: o agente acharia isso lendo o codigo? E iria procurar? Se sim, nao entra. Procedimento vai
+para .claude/skills/, regra de uma pasta para .claude/rules/, regra sem excecao para lint ou hook. -->
+
 ## Stack
 
 Next.js 16 (App Router, `src/proxy.ts`), React 19, TypeScript, Prisma 7 (client gerado em
 `src/generated/prisma`, fora do git), PostgreSQL 17, Tailwind 4, zod, lucide-react, Jest + Cypress.
-Node 24. **Não adicione dependências** sem pedir.
+Node 24. Dependência nova só com pedido (veja "Pesquisa e documentação").
 
 ## Comandos
 
@@ -23,9 +28,37 @@ Node 24. **Não adicione dependências** sem pedir.
 | `npm run test:e2e` | Cypress E2E contra a imagem Docker do deploy (exige Docker) |
 | `npm run db:generate` | Regenera o client do Prisma (depois de `npm install` e de mudar o schema) |
 
-O CI (`.github/workflows/ci.yml`) roda lint, typecheck, Jest, Cypress component e E2E nas PRs
-para a `main`. Rode ao menos `lint`, `typecheck` e os testes afetados antes de dar uma tarefa
-por concluída.
+O CI (`.github/workflows/ci.yml`) roda lint, typecheck, Jest e Cypress nas PRs para a `main`.
+
+## Fluxo de uma funcionalidade
+
+1. **Entender** o código da área e confirmar as premissas.
+2. **Planejar** com `/escrever-plano`: pesquisa, documentação, decisões, cenários BDD e plano de testes.
+3. **Executar** numa sessão nova, só com o plano. O Gabriel digita `/executar-plano docs/planos/plano-....md`;
+   só ele chama essa skill (se pedir em texto, lembre-o do comando).
+4. **Verificar e relatar** pelo checklist "Antes de dar por concluído".
+
+Correção de bug e ajuste pequeno pulam o plano, mas não a documentação nem o teste de regressão.
+
+## Planos (`docs/planos/plano-*.md`)
+
+- A opção escolhida de cada decisão é a marcada com `[x]`, não a que diz "(recomendado)": o
+  Gabriel move o `x` e às vezes escreve uma opção nova embaixo. Já houve retrabalho por seguir o
+  "recomendado" com o `x` em outra opção.
+- Os cenários BDD e o plano de testes são critério de aceite: todos verdadeiros no fim.
+- Se o código contradiz uma premissa do plano, pare e pergunte antes de seguir outro caminho.
+- O plano vai para o git, na branch que o implementa, num commit `docs(...)` próprio.
+
+## Pesquisa e documentação
+
+- **Padrões de mercado:** todo plano de funcionalidade compara como produtos e bibliotecas
+  consolidados resolvem o problema, com fontes. Bug e ajuste visual dispensam; diga por quê.
+- **Documentação da versão instalada, não a memória do modelo.** Antes de usar uma API de
+  biblioteca (Next, React, Prisma, Tailwind, zod, Cypress e Jest mudaram de API entre versões):
+  `npm ls <pacote>`, depois `node_modules/<pacote>/` (README, `docs/`, `CHANGELOG`, `.d.ts`) e, se
+  faltar, a documentação oficial dessa versão na web. Se ela contradiz sua memória, vale ela.
+  Registre pacote, versão e link no plano ou no relatório.
+- **Dependência nova** só com pedido, na seção "Dependências novas" do plano; vira uma decisão `D`.
 
 ## Padrões de código
 
@@ -60,35 +93,39 @@ por concluída.
 | `docs/verificacoes/<assunto>/` | screenshots e relatório da verificação de cada funcionalidade |
 
 Arquivo novo vai na pasta do seu tipo; links entre documentos são relativos (`../planos/...`).
+Procedimentos para agentes ficam em `.claude/skills/` e regras de uma pasta em `.claude/rules/`.
 
-## Como trabalhar com os planos (`docs/planos/plano-*.md`)
+## Testes honestos
 
-As funcionalidades nascem de um plano em `docs/planos/plano-*.md` (e às vezes de um prompt em
-`docs/prompts/prompt-*.md`). O plano é a especificação:
+O teste prova a regra de negócio; ele nunca fica mais frouxo para a implementação passar.
 
-1. **As decisões escolhidas são as marcadas com `[x]`**, não as que dizem "(recomendado)": o
-   Gabriel move o `x` para contrariar a recomendação e às vezes escreve uma opção nova embaixo da
-   decisão. Antes da primeira edição, liste cada decisão (D1, D2, ...) com a opção `[x]`
-   (`grep -n '\[x\]' docs/planos/plano-....md`), construa a partir dessa lista e confira de novo antes do
-   relatório final. Já houve retrabalho por seguir o "recomendado" com o `x` em outra opção.
-2. Os **cenários BDD são critério de aceite**: todos precisam ser verdadeiros no fim.
-3. Se o código contradisser uma premissa do plano, **pare e pergunte** antes de seguir outro caminho.
-4. Detalhes que o plano não cobre: decida, siga e registre no relatório final.
-5. Siga a ordem de etapas e os commits sugeridos pelo plano.
-6. Verificação no navegador: percorra os cenários, tire screenshots dos estados principais e
-   salve em `docs/verificacoes/<assunto>/`.
-7. **Relatório final:** decisões seguidas (e as que não puderam ser), lista de commits, cenários
-   verificados com screenshots (e os que falharam, com motivo), decisões tomadas por conta
-   própria, limitações conhecidas e sugestões de próximas tarefas.
+- A expectativa vem da especificação (cenário, plano de testes, regra), não do que o código devolveu.
+- Teste falhou: o suspeito é o código. Mudar a expectativa exige uma regra do plano que mostre que
+  ela estava errada, e vai para o relatório (antes, depois, regra). Teste que já existia antes da
+  tarefa só muda quando o plano muda aquela regra; fora disso, pergunte.
+- Correção de bug começa pelo teste de regressão, rodado falhando antes da correção.
+- Bug fora do escopo: não corrija nem esconda; registre em `docs/verificacoes/testes/relatorio.md`
+  e marque o teste com `it.failing` (Jest) ou `it.skip` (Cypress) apontando o registro.
 
-Os planos **vão para o git**: commite o `docs/planos/plano-*.md` da funcionalidade na mesma branch que a
-implementa, num commit `docs(...)` próprio.
+O que é proibido num teste: `.claude/rules/testes.md` (carrega ao abrir `tests/` ou `cypress/`).
+
+## Antes de dar por concluído
+
+- [ ] `npm run lint` e `npm run typecheck` sem erro.
+- [ ] Testes afetados passando; `npm test` inteiro se mexeu em schema, service ou `src/lib/`;
+      E2E dos specs da área se mexeu em página ou jornada.
+- [ ] Cada linha do plano de testes feita (ou o motivo de não ter sido) e nenhum teste afrouxado.
+- [ ] Verificação no navegador em 375px, com screenshots em `docs/verificacoes/<assunto>/`, quando
+      a mudança aparece na tela.
+- [ ] Relatório com o comando e o resumo da saída de cada verificação ("passou" sem saída não vale),
+      as fontes consultadas e os testes alterados.
+- [ ] Nenhum segredo no diff nem no relatório.
 
 ## Git
 
 - Branch nova a partir da `origin/main` atualizada (a `main` local fica velha, porque as PRs são
   mergeadas no GitHub): `git fetch origin && git switch -c feat/nome origin/main`, e logo depois
-  `git branch --unset-upstream`. Prefixos de branch: `feat/`, `fix/`, `test/`.
+  `git branch --unset-upstream`. Prefixos de branch: `feat/`, `fix/`, `test/`, `docs/`.
 - Commits pequenos, separados por assunto, no estilo do histórico: Conventional Commits em
   **português sem acentos**, com escopo (`feat(live): substitui varios jogadores de um time de uma vez`,
   `test(integration): ao vivo`, `ci(e2e): ...`, `docs(auth): ...`).
@@ -98,32 +135,28 @@ implementa, num commit `docs(...)` próprio.
   edita. Não commite esses arquivos inteiros: commite só os seus trechos (por exemplo,
   `git add -p`, ou aplicando seu diff sobre `git show HEAD:arquivo`). Se o seu trecho encosta nas
   linhas dele, pergunte.
-- **Não faça push nem abra PR** sem pedido explícito; o Gabriel revisa antes.
+- Push e PR só com pedido explícito; o Gabriel revisa antes.
 
-## Testes: armadilhas
+## Segurança
+
+- Não leia nem imprima valores do `.env` (em log, relatório ou commit); a leitura direta já é
+  bloqueada em `.claude/settings.json`. Para usar uma variável, carregue-a no comando sem ecoar.
+- Nada roda contra produção (bucket, instância, banco). Comando de produção vai no relatório para
+  o Gabriel executar.
+
+## Testes: como rodar
 
 - Jest com um padrão só: `npx jest <padrão> --selectProjects integration`. O padrão vem **antes**
   de `--selectProjects`, que consome os argumentos seguintes.
 - O Postgres dos testes é o serviço `db-test` do `docker-compose.dev.yml` (porta 55433, bancos
   `voacraque_test*`). O globalSetup aborta se o banco não terminar em `_test`: nunca rode os
-  testes com outro `DATABASE_URL`. `tests/setup/env.ts` zera S3, SMTP e Google.
-- Jest: o Prisma 7 precisa do `moduleNameMapper` `.mjs` -> `.js`; o jsdom não tem
-  `fetch`/`Response`; `next/headers` e `after()` são mockados em `tests/setup/next-mocks.ts`.
-- No Jest, `startLiveGameDay({ players })` (`tests/helpers/factories.ts`) monta times de 4, com 12
-  jogadores por padrão e no máximo 5 times: 12 -> 3 times (1 na fila), 13 -> 3 times e 1 reserva,
-  15 -> 3 times e 3 reservas, 16 -> 4 times (2 na fila), 18 -> 4 times (2 na fila) e 2 reservas.
-- O E2E não usa esse helper: a pelada ao vivo vem de `aoVivo()` em `cypress/tasks/cenarios.ts`,
-  com 12 jogadores em 3 times de 4.
+  testes com outro `DATABASE_URL`.
 - E2E: stack em `docker-compose.e2e.yml` (app em :3100, Postgres em 55434). Localmente rode com
   `--headed`: sem janela pintando, o Electron não dispara `requestAnimationFrame` e o streaming do
   Next nunca revela as páginas. Chromium via snap não funciona; Electron sim. Um spec só:
   `npm run test:e2e -- --headed --spec cypress/e2e/ao-vivo.cy.ts --config video=false`.
 - Os rate limiters ficam na memória do container: rodar o mesmo spec muitas vezes dá "Muitas
   tentativas". Recrie a stack (`npm run e2e:down && npm run e2e:up`); `npm run test:e2e` já faz isso.
-- `cy.screenshot` em component test headless dá timeout: use `--headed` (spec temporário em
-  `cypress/component/`, apagado depois).
-- Bugs conhecidos que os testes encontraram e ainda não foram corrigidos estão em
-  `docs/verificacoes/testes/relatorio.md`.
 
 ## Ambiente local: armadilhas
 
@@ -147,7 +180,7 @@ Valem para a máquina de desenvolvimento atual (Linux); confira se ainda se apli
 - Antes de testes no navegador que gravam dados, faça backup do banco de dev (`pg_dump`).
 - **Logins de teste** (só local, dos seeds): organizador `adminteste` / `adminteste`; jogadores
   `jogadorteste1..19` (inscritos na pelada de teste) e `rankingteste01..30` (sem inscrição em
-  pelada aberta), senha `Senhapadraoteste`. Superadmin `super`, senha em `SUPERADMIN_PASSWORD` no `.env`.
+  pelada aberta), senha `Senhapadraoteste`. Superadmin `super`: a senha está no `.env`, peça ao Gabriel.
   A pelada de dev pode estar encerrada ("Fim de papo"): para ver modais do ao vivo sem mexer em
   dados, use um screenshot de component test do Cypress.
 
