@@ -48,6 +48,7 @@ describe("PhotoLightbox (imagem real)", () => {
 
   // GAP (docs/verificacoes/testes/relatorio.md, "Lacunas de acessibilidade"): o lightbox nao move o foco
   // para o dialogo ao abrir nem o devolve ao botao ao fechar. Nao corrigido neste plano (secao 12).
+  // eslint-disable-next-line no-restricted-properties -- GAP: docs/verificacoes/testes/relatorio.md, lacunas de acessibilidade
   it.skip("devolve o foco ao botao que abriu", () => {
     cy.mount(<Harness />);
     cy.findByRole("button", { name: "Ver foto" }).click();

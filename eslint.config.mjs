@@ -39,6 +39,9 @@ const SERVER_ONLY_PATHS = [
   message: "Modulo so de servidor: em componente/hook de cliente use apenas `import type`.",
 }));
 
+const SKIP_MSG =
+  "Nao pule teste. Bug fora do escopo: it.failing no Jest; no Cypress, eslint-disable-next-line com o item de docs/verificacoes/testes/relatorio.md.";
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -195,7 +198,7 @@ export default defineConfig([
   // Testes (Jest) e Cypress
   // ---------------------------------------------------------------------------
   {
-    files: ["tests/**/*.{ts,tsx,cjs}", "cypress/**/*.ts", "cypress.config.ts", "jest.config.ts"],
+    files: ["tests/**/*.{ts,tsx,cjs}", "cypress/**/*.{ts,tsx}", "cypress.config.ts", "jest.config.ts"],
     rules: {
       // Teste de verdade nao pode ir para a main com `.only` esquecido.
       "no-restricted-properties": [
@@ -204,6 +207,16 @@ export default defineConfig([
         { object: "test", property: "only", message: "Remova o .only antes de commitar." },
         { object: "describe", property: "only", message: "Remova o .only antes de commitar." },
         { object: "context", property: "only", message: "Remova o .only antes de commitar." },
+        // Teste pulado esconde regra. A unica excecao e o bug fora do escopo, que fica registrado.
+        { object: "it", property: "skip", message: SKIP_MSG },
+        { object: "test", property: "skip", message: SKIP_MSG },
+        { object: "describe", property: "skip", message: SKIP_MSG },
+        { object: "context", property: "skip", message: SKIP_MSG },
+      ],
+      // Os atalhos globais (xit, xtest, xdescribe, xcontext) pulam do mesmo jeito.
+      "no-restricted-globals": [
+        "error",
+        ...["xit", "xtest", "xdescribe", "xcontext"].map((name) => ({ name, message: SKIP_MSG })),
       ],
       // Mocks e helpers precisam de `any`/`require` para contornar o sistema de modulos do Jest.
       "@typescript-eslint/no-explicit-any": "off",
