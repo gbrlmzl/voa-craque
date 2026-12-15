@@ -372,8 +372,8 @@ npm run lint            # ESLint (sem warnings); npm run lint:fix corrige o que 
 
 Os testes nunca falam com S3, SMTP, Google nem com o banco de desenvolvimento: o
 `tests/setup/env.ts` zera essas variáveis e o `globalSetup` aborta se o banco não terminar em
-`_test`. O CI (`.github/workflows/ci.yml`) roda tudo em todo pull request para a `main`; o deploy só sai
-com os cinco jobs verdes.
+`_test`. O CI (`.github/workflows/ci.yml`) roda tudo em todo pull request para a `main`, e o ruleset da `main` só libera o merge com os
+cinco jobs verdes; o deploy (push na `main`) não roda a suíte de novo.
 
 Verificação de tipos e lint:
 

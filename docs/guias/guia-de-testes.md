@@ -231,11 +231,10 @@ Exceções são `eslint-disable-next-line <regra>` com o motivo no comentário a
 ## CI
 
 `.github/workflows/ci.yml` (jobs *Lint (ESLint)*, *Typecheck*, *Testes Jest*, *Testes de componente (Cypress)* e *Testes E2E (Cypress na
-imagem do deploy)*) roda em todo pull request que mira a `main` e é chamado pelo `deploy.yml`: `build` e `deploy`
-dependem dos cinco. O `jest` usa Postgres como service container; o
+imagem do deploy)*) roda em todo pull request que mira a `main`, sem filtro de caminhos (check obrigatório pulado travaria o merge).
+O `deploy.yml` não chama o CI: o merge já exige os cinco jobs verdes. O `jest` usa Postgres como service container; o
 `cypress-e2e` constrói a imagem do deploy (amd64, `docker/build-push-action` com cache GHA próprio), sobe
 `docker-compose.e2e.yml` com `--wait`, roda o Cypress e derruba a stack (`if: always()`), anexando o log do app aos
 screenshots e vídeos em caso de falha. O `AUTH_SECRET` é gerado no job e nenhum job tem credencial AWS. A `main` tem um ruleset (*Settings → Rules*) que exige
-pull request e bloqueia force push, então todo código chega nela por PR. O ruleset ainda não exige status checks: o
-gate real é o `deploy.yml`, que só publica se a suíte passar no merge. Para travar o merge de PR com CI vermelho,
-marque *Require status checks to pass* e escolha os cinco jobs pelo nome.
+pull request, bloqueia force push e exige os cinco jobs pelo nome (*Require status checks to pass*, sem exigir a
+branch atualizada). Renomear um job do `ci.yml` exige ajustar o ruleset, senão o merge fica esperando um check que não existe mais.
