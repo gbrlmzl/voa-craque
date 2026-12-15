@@ -40,6 +40,11 @@ O CI (`.github/workflows/ci.yml`) roda lint, typecheck, Jest e Cypress nas PRs p
 
 Correção de bug e ajuste pequeno pulam o plano, mas não a documentação nem o teste de regressão.
 
+Cada etapa tem seu modelo e nível de raciocínio, nos campos `model` e `effort` do cabeçalho:
+`escrever-plano` usa Opus; `executar-plano` e o agente `revisor-de-testes` usam Sonnet; os três
+com `effort: high`. O agente `leitor-de-codigo` usa Haiku, sem `effort`, só para localizar código
+(quem chama confere o trecho antes de concluir).
+
 ## Planos (`docs/planos/plano-*.md`)
 
 - A opção escolhida de cada decisão é a marcada com `[x]`, não a que diz "(recomendado)": o

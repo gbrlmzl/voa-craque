@@ -2,6 +2,8 @@
 name: escrever-plano
 description: Escreve o plano de uma funcionalidade do Voa Craque em docs/planos/plano-*.md, com pesquisa de mercado, documentação consultada, decisões com [x], cenários BDD e plano de testes. Use quando o Gabriel pedir um plano, uma especificação ou como faríamos uma funcionalidade.
 argument-hint: "[funcionalidade]"
+model: opus
+effort: high
 ---
 
 # Escrever um plano
@@ -10,7 +12,9 @@ O plano é a especificação que outra sessão vai executar sem esta conversa. E
 viu nada daqui. Não implemente nada nesta skill.
 
 1. **Entender.** Leia o código da área e confirme cada premissa (o que existe, onde, como
-   funciona). Elas vão para a tabela "Tema / Onde / O que acontece" do plano.
+   funciona). Elas vão para a tabela "Tema / Onde / O que acontece" do plano. Para varrer muitos
+   arquivos, chame o subagente `leitor-de-codigo` (Haiku) e leia você mesmo os trechos que ele
+   apontar antes de tirar conclusões.
 2. **Perguntar o que muda a forma do plano.** Se uma resposta do Gabriel muda o problema ou o
    escopo (não só a escolha entre opções), pergunte antes de escrever, com perguntas de múltipla
    escolha. O que é escolha entre opções vira uma decisão `D` com a recomendada marcada `[x]`.

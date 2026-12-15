@@ -3,6 +3,8 @@ name: executar-plano
 description: Executa um plano de docs/planos/plano-*.md do Voa Craque, seguindo as decisões marcadas com [x], os cenários BDD e o plano de testes, até o relatório final.
 argument-hint: "[docs/planos/plano-....md]"
 disable-model-invocation: true
+model: sonnet
+effort: high
 hooks:
   Stop:
     - hooks:
@@ -18,6 +20,7 @@ O plano é a especificação. Leia-o inteiro antes da primeira edição.
    texto embaixo de cada decisão: o Gabriel às vezes escreve uma opção nova ali. Construa a partir
    dessa lista, nunca do "(recomendado)".
 2. **Premissas.** Confira no código as premissas do plano. Se alguma não vale mais, pare e pergunte.
+   Para localizar código em muitos arquivos, use o subagente `leitor-de-codigo` (Haiku).
 3. **Branch e commits** como manda a seção Git do CLAUDE.md, na ordem e com as mensagens do plano.
    O plano vai num commit `docs(...)` próprio.
 4. **Testes a partir da especificação.** Cada linha do plano de testes vira um teste com a

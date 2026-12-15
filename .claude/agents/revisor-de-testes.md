@@ -2,6 +2,8 @@
 name: revisor-de-testes
 description: Revisa, sem editar nada, se os testes de uma mudança provam as regras do plano e se algum teste foi afrouxado. Use antes do relatório final de um plano ou quando pedirem revisão dos testes.
 tools: Read, Grep, Glob
+model: sonnet
+effort: high
 hooks:
   Stop:
     - hooks:
