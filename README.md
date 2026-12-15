@@ -243,9 +243,9 @@ entrar de cada conta.
 ## Autenticação e sessão
 
 A arquitetura completa (e o modelo para outros projetos) está em
-[`docs/arquitetura-modulo-autenticacao.md`](docs/arquitetura-modulo-autenticacao.md). O
+[`docs/arquitetura/arquitetura-modulo-autenticacao.md`](docs/arquitetura/arquitetura-modulo-autenticacao.md). O
 caminho que o código percorre, da conta nova até a inscrição numa pelada, está em
-[`docs/jornada-autenticacao-ate-inscricao.md`](docs/jornada-autenticacao-ate-inscricao.md). O
+[`docs/arquitetura/jornada-autenticacao-ate-inscricao.md`](docs/arquitetura/jornada-autenticacao-ate-inscricao.md). O
 essencial para operar:
 
 - **Dois cookies.** `voacraque.session` é um JWT (HS256) de **15 minutos** que não tem linha
@@ -266,7 +266,7 @@ essencial para operar:
   para filtro e alarme.
 - Refresh tokens expirados ou revogados há mais de 30 dias são apagados no boot do container e
   por `npm run db:purge-tokens` (vale agendar diariamente).
-- Detalhes, decisões e fluxos: [`docs/arquitetura-sessao-jwt.md`](docs/arquitetura-sessao-jwt.md).
+- Detalhes, decisões e fluxos: [`docs/arquitetura/arquitetura-sessao-jwt.md`](docs/arquitetura/arquitetura-sessao-jwt.md).
 - **Ao publicar esta versão, todo mundo precisa entrar de novo uma vez**: os cookies do Auth.js
   deixam de valer (ficam órfãos no navegador e expiram sozinhos).
 
@@ -357,7 +357,7 @@ automático pela virada do cronômetro aparece com ator "Sistema".
 ## Testes
 
 Jest (unitário, componente e integração com Postgres real) e Cypress (componente e E2E). Guia
-completo, com convenções e como escrever cenários: [docs/guia-de-testes.md](docs/guia-de-testes.md).
+completo, com convenções e como escrever cenários: [docs/guias/guia-de-testes.md](docs/guias/guia-de-testes.md).
 
 ```bash
 npm run test:db:up      # Postgres descartável dos testes (porta 55433), uma vez

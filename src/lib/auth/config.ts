@@ -4,7 +4,7 @@
  * o comportamento de todos ao mesmo tempo, que e exatamente o ponto.
  *
  * Dois cookies: o de sessao (access token, JWT de vida curta, nada no banco) e
- * o de refresh (opaco, vida longa, hash no banco). Ver docs/arquitetura-sessao-jwt.md.
+ * o de refresh (opaco, vida longa, hash no banco). Ver docs/arquitetura/arquitetura-sessao-jwt.md.
  */
 
 /** Vida do cookie de sessao (access token). Tambem e o Max-Age do cookie. */

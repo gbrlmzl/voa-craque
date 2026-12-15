@@ -51,7 +51,7 @@
 | Entrega da foto (driver s3) | `/api/files/...` responde 302 para uma URL assinada **nova a cada chamada**, que vale 60 s | `src/app/api/files/[...path]/route.ts`, `signedS3Url` |
 | Cache no navegador | **nenhum na prática**: como a URL assinada muda a cada chamada, o navegador baixa a foto do S3 de novo em toda tela | — |
 | Proxy do Next 16 | copia o corpo de toda requisição que passa por `src/proxy.ts` e **corta em 10 MB sem avisar o cliente**: o upload chega truncado ao route handler | [docs do Next](https://nextjs.org/docs/app/api-reference/config/next-config-js/proxyClientMaxBodySize) |
-| Servidor | EC2 `t4g.small` (ARM64, 2 GB de RAM divididos com Postgres e Caddy), atrás da Cloudflare | `docs/arquitetura-infraestrutura-aws.md` |
+| Servidor | EC2 `t4g.small` (ARM64, 2 GB de RAM divididos com Postgres e Caddy), atrás da Cloudflare | `docs/arquitetura/arquitetura-infraestrutura-aws.md` |
 | `sharp` | já está em `node_modules` como dependência opcional do Next (0.35.4), mas **não** é dependência direta | `npm ls sharp` |
 
 Conclusão: uma foto de 4,8 MB para ser exibida em no máximo 336 px é cerca de 100× maior do que
@@ -149,7 +149,7 @@ obrigatório porque ela exige login. A [Fase 7](#fase-7--validação) confere is
 | `scripts/reprocess-photos.ts` | **novo**: reprocessa fotos antigas |
 | `.env.example`, `docker-compose.yml`, `docker-compose.dev.yml` | `MAX_PHOTO_UPLOAD_MB` |
 | `tests/profile-photo.test.ts`, `tests/photo-cache.test.ts` | **novos** |
-| `docs/arquitetura-infraestrutura-aws.md` | seção curta sobre como a foto é gravada e servida |
+| `docs/arquitetura/arquitetura-infraestrutura-aws.md` | seção curta sobre como a foto é gravada e servida |
 
 ---
 

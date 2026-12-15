@@ -215,9 +215,9 @@ app/dashboard/alerts/loading.tsx
 app/profile/loading.tsx
 ```
 
-As primitivas estão em [`components/ui/Skeleton.tsx`](../src/components/ui/Skeleton.tsx)
+As primitivas estão em [`components/ui/Skeleton.tsx`](../../src/components/ui/Skeleton.tsx)
 (bloco, linha de texto e o wrapper acessível) e
-[`components/ui/SkeletonPagina.tsx`](../src/components/ui/SkeletonPagina.tsx) (as
+[`components/ui/SkeletonPagina.tsx`](../../src/components/ui/SkeletonPagina.tsx) (as
 peças que se repetem: cabeçalho, seletor de competência, listas).
 
 Três regras que valeram para todos:
@@ -247,7 +247,7 @@ precisou mudar de lugar, e vale registrar por quê.
 ### 5.1 O merge saiu da escrita e foi para a leitura
 
 `PATCH /users/me` devolve o `AuthUser` **sem** `hasPassword` — só `GET /users/me`
-preenche esse campo (ver [`types/auth.ts`](../src/types/auth.ts)). Se o contexto
+preenche esse campo (ver [`types/auth.ts`](../../src/types/auth.ts)). Se o contexto
 substituísse o objeto inteiro, editar o perfil apagaria esse campo e o link
 "Alterar senha" sumiria até a próxima carga de página.
 

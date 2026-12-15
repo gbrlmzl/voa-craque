@@ -1,8 +1,8 @@
 # Guia de testes
 
 Como rodar, como escrever e o que cada camada cobre. A especificação que originou esta suíte
-está em [plano-testes-automatizados.md](plano-testes-automatizados.md); o resultado da execução,
-em [verificacao-testes/relatorio.md](verificacao-testes/relatorio.md).
+está em [plano-testes-automatizados.md](../planos/plano-testes-automatizados.md); o resultado da execução,
+em [verificacao-testes/relatorio.md](../verificacoes/testes/relatorio.md).
 
 ## Mapa
 
@@ -16,6 +16,9 @@ Cypress ────────────────────────
 ├── component    cypress/component/**/*.cy.tsx          navegador real (CSS, foco, canvas, viewport)
 └── e2e          cypress/e2e/**/*.cy.ts                 imagem Docker do deploy em :3100 + Postgres voacraque_e2e
 ```
+
+Um teste falhou, ou mostrou um bug? Veja [Testes honestos](#testes-honestos). A versão curta dessas regras,
+para agentes de IA, está em [.claude/rules/testes.md](../../.claude/rules/testes.md).
 
 ## Rodar
 
@@ -64,6 +67,68 @@ cuida disso.
 8. **Cobertura é termômetro.** Denominador honesto (todo `src/`, exceto `page|layout|loading.tsx` e `generated`)
    e limites por pasta no `jest.config.ts`.
 9. **Teste instável é bug.** Retentativa só no E2E em modo CI (`retries.runMode: 2`); quem precisou dela vira issue.
+
+## Testes honestos
+
+O teste prova a regra de negócio; ele nunca fica mais frouxo para a implementação passar. Um teste
+que foi ajustado até ficar verde continua na suíte e no CI, mas já não avisa quando a regra quebra.
+
+- **A expectativa vem da especificação** (cenário, plano de testes, regra), não do que o código devolveu.
+  Copiar o obtido para o esperado só registra o comportamento atual, com o bug junto.
+- **Teste falhou: o suspeito é o código.** Mudar a expectativa exige uma regra do plano que mostre que
+  ela estava errada, e a mudança vai para o relatório (antes, depois, regra). Teste que já existia antes
+  da tarefa só muda quando o plano muda aquela regra; fora disso, pergunte. Sem isso, quem revisa não
+  tem como separar uma regra que mudou de um teste que cedeu.
+- **Correção de bug começa pelo teste de regressão**, rodado falhando antes da correção. É a falha que
+  prova que o teste enxerga o bug.
+- **Toda regra tem caso positivo e negativo** (permissão, entrada inválida, estado errado,
+  concorrência, limites). Só o caminho feliz deixa passar uma rota aberta para quem não devia.
+- **Nada que esconda a falha:** apagar asserção, caso ou arquivo; trocar asserção exata por
+  `toBeTruthy`, `toBeDefined`, `expect.anything()`, `toContain` ou faixa quando o valor é conhecido;
+  `.only` e `.skip`; `try/catch` que engole o erro; mockar o módulo testado; aumentar timeout,
+  `retries` ou `cy.wait(ms)`; ajustar fábrica ou cenário só para o caso dar certo.
+
+### Errado e certo
+
+```ts
+// Errado: o teste passou a aceitar qualquer status depois que a rota comecou a devolver 500.
+expect((await substitute(match.id, body)).status).toBeGreaterThanOrEqual(200);
+
+// Certo: a regra diz que so o organizador substitui.
+await actAs(await createPlayer());
+const res = await substitute(match.id, body);
+expect(res.status).toBe(403);
+expect(res.json.error).toBe("Ação restrita aos organizadores.");
+```
+
+```ts
+// Errado: o esperado recalculado com a funcao do proprio app (o teste nunca falha).
+const view = viewOf(startingLineup());
+expect(evaluateSubstitution(view, input())).toEqual(evaluateSubstitution(view, input()));
+
+// Certo: o esperado vem do cenario ("Caio, do time E, entra no lugar de Bruno, do time C").
+expect(evaluateSubstitution(view, input())).toEqual({
+  ok: true,
+  plan: { teamId: "C", outUserId: "bruno", inUserId: "caio", permanent: false, fromTeamId: "E", reentry: false },
+});
+```
+
+### Bug fora do escopo
+
+O teste mostrou um bug que não é da sua tarefa. Não corrija no escopo errado e não esconda:
+
+1. Registre em [relatorio.md](../verificacoes/testes/relatorio.md), seção "Bugs e lacunas encontrados pelos testes".
+2. No Jest, use `it.failing`: o CI segue verde enquanto o bug existe e o teste falha quando ele for
+   corrigido. Exemplo: [players.test.ts](../../tests/integration/api/players.test.ts).
+3. No Cypress, que não tem `failing`, use `it.skip` com o motivo no `eslint-disable`. Exemplo:
+   [PhotoLightbox.cy.tsx](../../cypress/component/PhotoLightbox.cy.tsx).
+
+   ```ts
+   // eslint-disable-next-line no-restricted-properties -- BUG: docs/verificacoes/testes/relatorio.md, <item>
+   it.skip("devolve o foco ao botao que abriu", () => {
+   ```
+
+4. Comente acima do teste qual é o bug, apontando o registro, e cite no relatório final.
 
 ## Banco dos testes
 
@@ -156,7 +221,8 @@ CI; `npm run lint:fix` aplica as correções automáticas. Além do preset, o pr
   para ignorar de propósito, use `void`.
 - **Enums do Prisma:** `switch-exhaustiveness-check` quebra todo `switch` que não trata um valor novo do schema.
 - **Segurança:** `$queryRawUnsafe`/`$executeRawUnsafe` proibidos no código do app, `react/no-danger`, `no-eval`.
-- **Testes:** `.only` esquecido em Jest/Cypress é erro.
+- **Testes:** `.only` esquecido e `.skip`/`xit` em Jest/Cypress são erro; pular um teste só vale para bug fora do
+  escopo, com o motivo no `eslint-disable` (veja [Testes honestos](#testes-honestos)).
 - **Acessibilidade:** o Cypress acha tudo por role/label, então `label-has-associated-control` (com `Input`/`Select`),
   `anchor-is-valid`, `interactive-supports-focus` e afins estão ligadas.
 

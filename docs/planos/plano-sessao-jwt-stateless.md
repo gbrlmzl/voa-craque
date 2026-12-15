@@ -14,7 +14,7 @@
 ## 0. Regras de execução
 
 1. **Não faça commit nem push.** No fim, entregue o relatório da [seção 11](#11-relatório-final).
-2. **Não edite** `docs/jornada-autenticacao-ate-inscricao.md` (arquivo não rastreado, trabalho em
+2. **Não edite** `docs/arquitetura/jornada-autenticacao-ate-inscricao.md` (arquivo não rastreado, trabalho em
    andamento do usuário) nem este plano.
 3. **Nunca imprima valores do `.env`** (há segredo real do Google lá). Leia só o que precisar e não
    repita valores no chat nem no relatório. Tokens de teste gerados localmente também não vão para o relatório.
@@ -215,7 +215,7 @@ um refresh vivo.
 
 Referências: `gbrlmzl/sistema-controle-despesas-api` (Express + Passport + `jsonwebtoken`) e o front
 `gbrlmzl/sistema-controle-despesas-front` (Next 16), ambos lidos para este plano. A arquitetura dos
-dois está descrita em `docs/arquitetura-autenticacao-e-autorizacao.md`.
+dois está descrita em `docs/arquitetura/arquitetura-autenticacao-e-autorizacao.md`.
 
 **Como a referência renova (resposta ao R3):** o `src/proxy.ts` do front decodifica o `exp` do JWT e,
 **só se ele já expirou** (margem de 5 s) e existe o cookie `REFRESH`, chama `POST /auth/refresh` e
@@ -293,14 +293,14 @@ renovação a cada requisição.
 | `tests/auth-tokens.test.ts` | Access, state do OAuth, cookies |
 | `tests/refresh-token-state.test.ts` | Classificação do refresh e utilitários puros |
 | `tests/google-oauth.test.ts` | Partes puras do Google |
-| `docs/arquitetura-sessao-jwt.md` | Documentação da arquitetura nova |
+| `docs/arquitetura/arquitetura-sessao-jwt.md` | Documentação da arquitetura nova |
 
 **Modificar**: `prisma/schema.prisma`, `package.json`/`package-lock.json`, `src/lib/auth/config.ts`,
 `src/lib/auth/google.ts`, `src/lib/auth/password-reset.ts`, `src/lib/auth/routes.ts` (só comentário),
 `src/lib/session.ts`, `src/lib/security-log.ts`, `src/lib/rate-limit.ts`, `src/actions/auth.ts`,
 `src/actions/password.ts`, `src/proxy.ts`, `src/app/login/page.tsx`, `tests/auth-support.test.ts`,
 `docker/entrypoint.sh`, `.env.example`, `docker-compose.yml`, `docker-compose.dev.yml`, `README.md`,
-`docs/arquitetura-modulo-autenticacao.md` (só um aviso no topo), `docs/arquitetura-infraestrutura-aws.md`
+`docs/arquitetura/arquitetura-modulo-autenticacao.md` (só um aviso no topo), `docs/arquitetura/arquitetura-infraestrutura-aws.md`
 (comando da purga).
 
 **Renomear**: `scripts/purge-sessions.ts` → `scripts/purge-tokens.ts` (use `git mv`).
@@ -315,7 +315,7 @@ renovação a cada requisição.
 
 ### Fase 0 — Preparação
 
-1. `git status` — deve haver só `?? docs/jornada-autenticacao-ate-inscricao.md` (e este plano). Se
+1. `git status` — deve haver só `?? docs/arquitetura/jornada-autenticacao-ate-inscricao.md` (e este plano). Se
    houver outras mudanças não commitadas, pare e pergunte.
 2. Confirme a branch atual (`dev/gbrlmzl`). Não troque de branch.
 3. Banco de dev: `docker ps --filter name=voacraque-db-dev`. Se não estiver rodando, suba **só o
@@ -1206,7 +1206,7 @@ Apague `scripts/_tmp-issue-refresh.ts` ao terminar e confirme com `git status`.
 
 ### Fase 8 — Documentação
 
-1. **Criar `docs/arquitetura-sessao-jwt.md`** (português, no estilo dos outros docs), com:
+1. **Criar `docs/arquitetura/arquitetura-sessao-jwt.md`** (português, no estilo dos outros docs), com:
    - o mapa (navegador → proxy → render/handlers → banco) e os dois cookies com seus atributos (D2);
    - as decisões D1–D14 resumidas, com o porquê (inclua "por que não manter o Auth.js" e "por que
      `revokedReason`");
@@ -1235,11 +1235,11 @@ Apague `scripts/_tmp-issue-refresh.ts` ao terminar e confirme com `git status`.
      renovação e em GET de rota só-de-deslogado;
    - a tabela da [seção 4](#4-o-que-foi-adaptado-do-repositório-de-referência) (referência × Voa Craque);
    - onde os testes cobrem cada parte.
-2. `docs/arquitetura-modulo-autenticacao.md`: só um aviso logo abaixo do título:
+2. `docs/arquitetura/arquitetura-modulo-autenticacao.md`: só um aviso logo abaixo do título:
    > **Atualização (30/09/2026):** o protocolo de sessão rotativa com `SessionToken` (seções 3, 4 e 7)
    > foi substituído por access token JWT stateless + refresh token rotativo em `RefreshToken`. Ver
    > [`arquitetura-sessao-jwt.md`](arquitetura-sessao-jwt.md).
-3. `docs/arquitetura-infraestrutura-aws.md`: `npm run db:purge-sessions` → `npm run db:purge-tokens`.
+3. `docs/arquitetura/arquitetura-infraestrutura-aws.md`: `npm run db:purge-sessions` → `npm run db:purge-tokens`.
 4. `README.md`:
    - tabela de variáveis: `AUTH_SECRET` (assina o JWT de sessão; ≥ 32 caracteres; rotação com
      `AUTH_SECRET_1`), `AUTH_URL` (sem `AUTH_TRUST_HOST`), Google igual;
@@ -1321,7 +1321,7 @@ Entregue ao usuário, em português:
 3. O que precisou ser feito fora do código: se o `AUTH_SECRET` do `.env` foi preenchido; se algum
    container foi parado (com autorização).
 4. O que ficou pendente e por quê. Inclua: login com Google ponta a ponta precisa ser testado pelo
-   usuário; `docs/jornada-autenticacao-ate-inscricao.md` descreve o modelo antigo e não foi tocado; e o
+   usuário; `docs/arquitetura/jornada-autenticacao-ate-inscricao.md` descreve o modelo antigo e não foi tocado; e o
    checklist pós-deploy abaixo.
 5. Checklist pós-deploy para o usuário: em produção, o `Set-Cookie` do login traz
    `__Host-voacraque.session` e `__Host-voacraque.refresh` com `Secure; HttpOnly; SameSite=Lax; Path=/`;

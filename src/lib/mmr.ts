@@ -4,7 +4,7 @@
  * Modulo puro: nao importa Prisma, React nem nada do Next. Recebe o estado dos
  * jogadores antes da pelada e as partidas encerradas, devolve o movimento de
  * cada um. Testado em tests/mmr.test.ts; a especificacao completa esta em
- * docs/plano-mmr-e-ranking.md (secoes 0 e 2).
+ * docs/planos/plano-mmr-e-ranking.md (secoes 0 e 2).
  *
  * O MMR e so o placar do ranking geral: nao vira estrela, nao entra no sorteio.
  * Mede o quanto o jogador rendeu acima ou abaixo do esperado, e o esperado sai 75%
