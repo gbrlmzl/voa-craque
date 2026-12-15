@@ -218,6 +218,13 @@ Estão todas em `.env.example`, com valores que funcionam sem edição.
 | `MAIL_DRIVER` | `console` (padrão: imprime a mensagem no log do servidor, fora de produção) ou `smtp` (envia de verdade) |
 | `MAIL_FROM` | Remetente dos e-mails de recuperação de senha e avisos de segurança |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | Usados só quando `MAIL_DRIVER=smtp`. `SMTP_SECURE=true` para a porta 465 (TLS direto); `false` para 587 (STARTTLS) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Endpoint OTLP para onde o servidor envia traces (Grafana Cloud). Vazio (padrão) = telemetria desligada. Ver [`arquitetura-observabilidade.md`](docs/arquitetura/arquitetura-observabilidade.md) |
+| `OTEL_EXPORTER_OTLP_HEADERS` | Cabeçalho de autenticação do endpoint (`Authorization=Basic ...`). É segredo: só no `.env` do host |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | Protocolo do exportador; o compose fixa `http/protobuf` |
+| `OTEL_SDK_DISABLED` | `true` desliga a telemetria mesmo com endpoint preenchido |
+| `OTEL_TRACES_SAMPLER_ARG` | Fração de requisições traçadas, de 0 a 1 (padrão `1`; valor inválido vale `1`) |
+| `OTEL_TRACE_SSE` | `true` volta a traçar a conexão ao vivo (SSE), descartada por padrão; só para investigar |
+| `OTEL_ENVIRONMENT` | Ambiente marcado nos traces (`deployment.environment`; padrão `development`) |
 
 O compose usa nomes próprios (`VOACRAQUE_*`) de propósito: `POSTGRES_PASSWORD` e afins
 são comuns no ambiente da máquina e o Docker Compose dá precedência ao ambiente sobre
