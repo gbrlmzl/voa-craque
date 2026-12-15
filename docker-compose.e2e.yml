@@ -67,6 +67,9 @@ services:
       SMTP_PORT: ""
       SMTP_USER: ""
       SMTP_PASSWORD: ""
+      # Sem endpoint, a telemetria fica desligada: o E2E nao tenta exportar nada.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+      OTEL_EXPORTER_OTLP_HEADERS: ""
       NODE_ENV: production
     ports:
       - "3100:3000"
