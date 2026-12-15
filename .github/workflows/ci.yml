@@ -1,28 +1,17 @@
 name: CI
 
 on:
-  # A main tem ruleset (PR obrigatorio, sem push direto): todo codigo chega nela por
-  # pull request, entao a suite roda nas PRs que miram a main.
+  # O ruleset da main exige PR e que os jobs abaixo passem (required status checks, pelo
+  # nome de cada job): nao ha merge com CI vermelho, e o deploy.yml nao roda a suite de novo.
+  # Por isso nao ha paths-ignore: um workflow pulado deixaria o check pendente e travaria
+  # o merge de PR so de documentacao. Renomear um job exige ajustar o ruleset.
   pull_request:
     branches: [main]
-    # PR que so mexe em documentacao nao precisa da suite. Se tocar em qualquer outro
-    # arquivo, o CI roda normalmente. Se o ruleset da main passar a exigir status
-    # checks, remova este filtro: um workflow pulado deixa o check pendente.
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - ".vscode/**"
-  # Em push na main (merge da PR) quem roda a suite e o deploy.yml (workflow_call),
-  # para nao executar tudo duas vezes; o deploy so segue se todos os jobs passarem.
-  # O ruleset nao exige status checks, entao esse gate e a garantia de que um merge
-  # com CI vermelho nao vai para producao.
-  workflow_call:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  # Novo push na PR cancela a execucao antiga. Na main (via deploy.yml) nunca cancela:
-  # dois merges seguidos nao podem derrubar a suite de um deploy em andamento.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Novo push na PR cancela a execucao antiga.
+  cancel-in-progress: true
 
 permissions:
   contents: read
