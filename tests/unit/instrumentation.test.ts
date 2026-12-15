@@ -1,3 +1,5 @@
+import { ROOT_CONTEXT, SpanKind } from "@opentelemetry/api";
+import { SamplingDecision } from "@opentelemetry/sdk-trace-base";
 import { RedactingSpanProcessor } from "@/lib/telemetry";
 
 const registerOTel = jest.fn();
@@ -13,7 +15,14 @@ jest.mock("@prisma/instrumentation", () => ({
   },
 }));
 
-const ENV_KEYS = ["NEXT_RUNTIME", "OTEL_EXPORTER_OTLP_ENDPOINT", "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "OTEL_SDK_DISABLED"];
+const ENV_KEYS = [
+  "NEXT_RUNTIME",
+  "OTEL_EXPORTER_OTLP_ENDPOINT",
+  "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
+  "OTEL_SDK_DISABLED",
+  "OTEL_TRACES_SAMPLER_ARG",
+  "OTEL_TRACE_SSE",
+];
 const saved: Record<string, string | undefined> = {};
 
 beforeEach(() => {
@@ -47,7 +56,6 @@ describe("register (instrumentation.ts)", () => {
     expect(registerOTel).toHaveBeenCalledTimes(1);
     const config = registerOTel.mock.calls[0][0];
     expect(config.serviceName).toBe("voacraque");
-    expect(String(config.traceSampler)).toMatch(/^ParentBased\{root=StreamDroppingSampler/);
     expect(config.spanProcessors).toHaveLength(2);
     expect(config.spanProcessors[0]).toBeInstanceOf(RedactingSpanProcessor);
     expect(config.spanProcessors[1]).toBe("auto");
@@ -58,18 +66,43 @@ describe("register (instrumentation.ts)", () => {
     expect(ignore.map(String)).toEqual(["/serialize/", "/compile/"]);
   });
 
-  it("sem endpoint ou no runtime edge, não registra nada", async () => {
+  it("o sampler registrado vem do ambiente: taxa 0 não amostra nada; sem taxa amostra tudo, menos a SSE", async () => {
     process.env.NEXT_RUNTIME = "nodejs";
-    await runRegister();
-
-    process.env.NEXT_RUNTIME = "edge";
     process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:4318";
-    await runRegister();
+    const decide = (target: string) =>
+      registerOTel.mock.calls.at(-1)[0].traceSampler.shouldSample(
+        ROOT_CONTEXT,
+        "0af7651916cd43dd8448eb211c80319c",
+        "GET",
+        SpanKind.SERVER,
+        { "http.target": target },
+        [],
+      ).decision;
 
-    process.env.NEXT_RUNTIME = "nodejs";
-    process.env.OTEL_SDK_DISABLED = "true";
+    process.env.OTEL_TRACES_SAMPLER_ARG = "0";
     await runRegister();
+    expect(decide("/pelada")).toBe(SamplingDecision.NOT_RECORD);
+    expect(decide("/api/game-days/x/stream")).toBe(SamplingDecision.NOT_RECORD);
 
+    delete process.env.OTEL_TRACES_SAMPLER_ARG;
+    await runRegister();
+    expect(decide("/pelada")).toBe(SamplingDecision.RECORD_AND_SAMPLED);
+    expect(decide("/api/game-days/x/stream")).toBe(SamplingDecision.NOT_RECORD);
+
+    process.env.OTEL_TRACE_SSE = "true";
+    await runRegister();
+    expect(decide("/api/game-days/x/stream")).toBe(SamplingDecision.RECORD_AND_SAMPLED);
+  });
+
+  it.each([
+    ["sem endpoint, no runtime nodejs", { NEXT_RUNTIME: "nodejs" }],
+    ["com endpoint, no runtime edge", { NEXT_RUNTIME: "edge", OTEL_EXPORTER_OTLP_ENDPOINT: "http://localhost:4318" }],
+    ["com endpoint, sem NEXT_RUNTIME", { OTEL_EXPORTER_OTLP_ENDPOINT: "http://localhost:4318" }],
+    ["com endpoint, mas OTEL_SDK_DISABLED=true", { NEXT_RUNTIME: "nodejs", OTEL_EXPORTER_OTLP_ENDPOINT: "http://localhost:4318", OTEL_SDK_DISABLED: "true" }],
+    ["com endpoint só de espaços", { NEXT_RUNTIME: "nodejs", OTEL_EXPORTER_OTLP_ENDPOINT: "  " }],
+  ])("não registra nada: %s", async (_caso, env) => {
+    Object.assign(process.env, env);
+    await runRegister();
     expect(registerOTel).not.toHaveBeenCalled();
     expect(prismaConfigs).toHaveLength(0);
   });

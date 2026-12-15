@@ -31,6 +31,9 @@ export function sampleRatioFrom(env: Env): number {
   return ratio;
 }
 
+// Tipos de span do Prisma que so inflam o volume: serialize e compile (o painel usa operation e db_query).
+export const PRISMA_IGNORED_SPAN_TYPES: RegExp[] = [/serialize/, /compile/];
+
 // A conexao SSE dura minutos e consulta o banco a cada segundo: um trace por conexao estouraria a cota.
 const STREAM_PATH = /^\/api\/game-days\/[^/]+\/stream(\?|$)/;
 

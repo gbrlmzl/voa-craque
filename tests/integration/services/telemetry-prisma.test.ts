@@ -10,6 +10,7 @@ import { PrismaInstrumentation } from "@prisma/instrumentation";
 import { prisma } from "@/lib/prisma";
 import { route } from "@/lib/http";
 import { withLock } from "@/lib/realtime";
+import { PRISMA_IGNORED_SPAN_TYPES } from "@/lib/telemetry";
 import { callRoute } from "../../helpers/route";
 import { createUser } from "../../helpers/factories";
 
@@ -22,8 +23,8 @@ const tracer = provider.getTracer("teste");
 
 let instrumentation: PrismaInstrumentation | undefined;
 
-// Liga a instrumentacao como o instrumentation.ts faz (ignorando serialize e compile).
-function enable(ignoreSpanTypes: (string | RegExp)[] = [/serialize/, /compile/]) {
+// Liga a instrumentacao como o instrumentation.ts faz (mesma lista de tipos ignorados).
+function enable(ignoreSpanTypes: (string | RegExp)[] = PRISMA_IGNORED_SPAN_TYPES) {
   instrumentation?.disable();
   instrumentation = new PrismaInstrumentation({ ignoreSpanTypes });
   instrumentation.setTracerProvider(provider);
@@ -48,6 +49,20 @@ async function underRoot(fn: () => Promise<unknown>): Promise<{ root: ReadableSp
 
 const byName = (spans: ReadableSpan[], name: string) => spans.filter((s) => s.name === name);
 const parentOf = (s: ReadableSpan) => s.parentSpanContext?.spanId;
+const nameOf = (s: ReadableSpan) => String(s.attributes.name);
+const toMs = (t: [number, number]) => t[0] * 1e3 + t[1] / 1e6;
+
+// Sobe a cadeia de pais ate achar (ou nao) o span de id dado.
+function descendsFrom(span: ReadableSpan, ancestorId: string, all: ReadableSpan[]): boolean {
+  let current: ReadableSpan | undefined = span;
+  while (current) {
+    const parent = parentOf(current);
+    if (!parent) return false;
+    if (parent === ancestorId) return true;
+    current = all.find((s) => s.spanContext().spanId === parent);
+  }
+  return false;
+}
 
 beforeAll(() => {
   context.setGlobalContextManager(contextManager.enable());
@@ -63,8 +78,9 @@ afterAll(async () => {
 });
 
 describe("spans do Prisma", () => {
-  // Precisa rodar antes de qualquer enable(): e o estado de dev, Jest e E2E.
+  // Estado de dev, Jest e E2E: nada registrou a instrumentacao (o disable abaixo so deixa isso explicito).
   it("sem instrumentação registrada, consultas não emitem spans do Prisma", async () => {
+    instrumentation?.disable();
     const { spans } = await underRoot(() => prisma.user.findUnique({ where: { username: SEGREDO } }));
     expect(spans.map((s) => s.name)).toEqual(["GET /teste"]);
   });
@@ -73,11 +89,15 @@ describe("spans do Prisma", () => {
     enable();
     const { root, spans } = await underRoot(() => prisma.user.findUnique({ where: { username: SEGREDO } }));
 
-    const [operation] = byName(spans, "prisma:client:operation");
+    const operations = byName(spans, "prisma:client:operation");
+    expect(operations).toHaveLength(1);
+    const [operation] = operations;
     expect(operation.attributes).toMatchObject({ model: "User", method: "findUnique", name: "User.findUnique" });
     expect(parentOf(operation)).toBe(root.spanContext().spanId);
 
-    const [query] = byName(spans, "prisma:client:db_query");
+    const queries = byName(spans, "prisma:client:db_query");
+    expect(queries).toHaveLength(1);
+    const [query] = queries;
     expect(query.kind).toBe(SpanKind.CLIENT);
     expect(query.attributes["db.system.name"]).toBe("postgresql");
     expect(parentOf(query)).toBe(operation.spanContext().spanId);
@@ -93,7 +113,8 @@ describe("spans do Prisma", () => {
 
     const queries = byName(spans, "prisma:client:db_query");
     expect(queries).toHaveLength(2);
-    for (const q of queries) expect(String(q.attributes["db.query.text"])).toContain("$1");
+    expect(String(queries[0].attributes["db.query.text"])).toMatch(/"username" = \$1/);
+    for (const q of queries) expect(String(q.attributes["db.query.text"])).toMatch(/\$1/);
     for (const s of spans) {
       const dump = JSON.stringify([s.name, s.attributes, s.events]);
       expect(dump).not.toContain(SEGREDO);
@@ -124,34 +145,100 @@ describe("spans do Prisma", () => {
       route(async () => {
         const dentroDoLock = await withLock("telemetria-teste", () => prisma.user.count());
         await withLock("telemetria-teste", () => prisma.user.findUnique({ where: { username: SEGREDO } }));
-        return Response.json({ dentroDoLock });
+        return { dentroDoLock };
       });
 
-    let status = 0;
+    let result: Awaited<ReturnType<typeof callRoute>> | undefined;
     const { root, spans } = await underRoot(async () => {
-      status = (await callRoute(handler)).status;
+      result = await callRoute(handler);
     });
 
-    expect(status).toBe(200);
+    expect(result?.status).toBe(200);
+    expect(result?.json).toEqual({ dentroDoLock: 0 });
     const operations = byName(spans, "prisma:client:operation");
-    expect(operations.map((o) => o.attributes.name).sort()).toEqual(["User.count", "User.findUnique"]);
+    expect(operations.map(nameOf).sort()).toEqual(["User.count", "User.findUnique"]);
     for (const op of operations) {
       expect(op.spanContext().traceId).toBe(root.spanContext().traceId);
       expect(parentOf(op)).toBe(root.spanContext().spanId);
     }
   });
 
+  it("duas requisições na mesma chave de lock, uma segurando a outra: cada consulta fica filha da sua raiz", async () => {
+    enable();
+    exporter.reset();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const roots: Record<string, ReadableSpan | Span> = {};
+    const request = (label: string, fn: () => Promise<unknown>) =>
+      tracer.startActiveSpan(`GET /${label}`, { kind: SpanKind.SERVER }, async (span: Span) => {
+        roots[label] = span;
+        try {
+          await fn();
+        } finally {
+          span.end();
+        }
+      });
+
+    // A pega o lock e fica parada no portao; B entra na fila do mesmo lock (o withLock registra a
+    // fila de forma sincrona). So depois o portao abre: a consulta de B roda por dentro do
+    // previous.then(fn, fn), que e onde o contexto poderia se perder.
+    const a = request("a", () =>
+      withLock("telemetria-disputa", async () => {
+        await gate;
+        await prisma.user.count();
+      }),
+    );
+    const b = request("b", () => withLock("telemetria-disputa", () => prisma.user.findUnique({ where: { username: SEGREDO } })));
+    // Janela de corrida: se o lock nao segurasse B, a consulta dele rodaria agora, antes da de A.
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    release();
+    await Promise.all([a, b]);
+
+    const spans = exporter.getFinishedSpans();
+    const count = byName(spans, "prisma:client:operation").find((s) => nameOf(s) === "User.count");
+    const find = byName(spans, "prisma:client:operation").find((s) => nameOf(s) === "User.findUnique");
+    if (!count || !find) throw new Error("operacoes nao exportadas");
+
+    expect(parentOf(count)).toBe(roots.a.spanContext().spanId);
+    expect(count.spanContext().traceId).toBe(roots.a.spanContext().traceId);
+    expect(parentOf(find)).toBe(roots.b.spanContext().spanId);
+    expect(find.spanContext().traceId).toBe(roots.b.spanContext().traceId);
+    expect(roots.a.spanContext().traceId).not.toBe(roots.b.spanContext().traceId);
+    // O lock serializou: a consulta de B so comecou depois que o SQL de A terminou.
+    const countQuery = byName(spans, "prisma:client:db_query").find((q) => parentOf(q) === count.spanContext().spanId);
+    if (!countQuery) throw new Error("db_query de A nao exportado");
+    expect(toMs(find.startTime)).toBeGreaterThanOrEqual(toMs(countQuery.endTime));
+  });
+
   it("uma transação gera o span transaction com as consultas dentro", async () => {
     enable();
     const { root, spans } = await underRoot(() => prisma.$transaction([prisma.user.findMany({ take: 1 }), prisma.user.count()]));
 
-    const [transaction] = byName(spans, "prisma:client:transaction");
+    const transactions = byName(spans, "prisma:client:transaction");
+    expect(transactions).toHaveLength(1);
+    const [transaction] = transactions;
     expect(transaction.attributes.method).toBe("$transaction");
     expect(parentOf(transaction)).toBe(root.spanContext().spanId);
 
     const operations = byName(spans, "prisma:client:operation");
-    expect(operations.map((o) => o.attributes.name).sort()).toEqual(["User.count", "User.findMany"]);
+    expect(operations.map(nameOf).sort()).toEqual(["User.count", "User.findMany"]);
     for (const op of operations) expect(parentOf(op)).toBe(transaction.spanContext().spanId);
+    for (const s of spans) expect(s.spanContext().traceId).toBe(root.spanContext().traceId);
+  });
+
+  it("uma transação interativa também deixa as consultas dentro da requisição", async () => {
+    enable();
+    const { root, spans } = await underRoot(() =>
+      prisma.$transaction(async (tx) => {
+        await tx.user.count();
+        await tx.user.findMany({ take: 1 });
+      }),
+    );
+
+    expect(byName(spans, "prisma:client:transaction")).toHaveLength(1);
+    const operations = byName(spans, "prisma:client:operation");
+    expect(operations.map(nameOf).sort()).toEqual(["User.count", "User.findMany"]);
+    for (const op of operations) expect(descendsFrom(op, root.spanContext().spanId, spans)).toBe(true);
     for (const s of spans) expect(s.spanContext().traceId).toBe(root.spanContext().traceId);
   });
 });
