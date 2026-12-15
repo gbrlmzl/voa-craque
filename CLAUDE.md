@@ -34,7 +34,7 @@ O CI (`.github/workflows/ci.yml`) roda lint, typecheck, Jest e Cypress nas PRs p
 
 1. **Entender** o código da área e confirmar as premissas.
 2. **Planejar** com `/escrever-plano`: pesquisa, documentação, decisões, cenários BDD e plano de testes.
-3. **Executar** numa sessão nova, só com o plano. O Gabriel digita `/executar-plano docs/planos/plano-....md`;
+3. **Executar** numa sessão nova, só com o plano. O desenvolvedor digita `/executar-plano docs/planos/plano-....md`;
    só ele chama essa skill (se pedir em texto, lembre-o do comando).
 4. **Verificar e relatar** pelo checklist "Antes de dar por concluído".
 
@@ -48,7 +48,7 @@ com `effort: high`. O agente `leitor-de-codigo` usa Haiku, sem `effort`, só par
 ## Planos (`docs/planos/plano-*.md`)
 
 - A opção escolhida de cada decisão é a marcada com `[x]`, não a que diz "(recomendado)": o
-  Gabriel move o `x` e às vezes escreve uma opção nova embaixo. Já houve retrabalho por seguir o
+  desenvolvedor move o `x` e às vezes escreve uma opção nova embaixo. Já houve retrabalho por seguir o
   "recomendado" com o `x` em outra opção.
 - Os cenários BDD e o plano de testes são critério de aceite: todos verdadeiros no fim.
 - Se o código contradiz uma premissa do plano, pare e pergunte antes de seguir outro caminho.
@@ -135,19 +135,19 @@ O que é proibido num teste: `.claude/rules/testes.md` (carrega ao abrir `tests/
   **português sem acentos**, com escopo (`feat(live): substitui varios jogadores de um time de uma vez`,
   `test(integration): ao vivo`, `ci(e2e): ...`, `docs(auth): ...`).
 - **Stage por caminho explícito.** Nunca `git add -A`/`git add .` nem `git add docs/`: lá vivem os
-  arquivos não rastreados do Gabriel. Antes de cada commit confira `git status --short | grep -v '^??'`.
-- A árvore pode ter trabalho em andamento do Gabriel, não commitado, em arquivos que o plano também
+  arquivos não rastreados do desenvolvedor. Antes de cada commit confira `git status --short | grep -v '^??'`.
+- A árvore pode ter trabalho em andamento do desenvolvedor, não commitado, em arquivos que o plano também
   edita. Não commite esses arquivos inteiros: commite só os seus trechos (por exemplo,
   `git add -p`, ou aplicando seu diff sobre `git show HEAD:arquivo`). Se o seu trecho encosta nas
   linhas dele, pergunte.
-- Push e PR só com pedido explícito; o Gabriel revisa antes.
+- Push e PR só com pedido explícito; o desenvolvedor revisa antes.
 
 ## Segurança
 
 - Não leia nem imprima valores do `.env` (em log, relatório ou commit); a leitura direta já é
   bloqueada em `.claude/settings.json`. Para usar uma variável, carregue-a no comando sem ecoar.
 - Nada roda contra produção (bucket, instância, banco). Comando de produção vai no relatório para
-  o Gabriel executar.
+  o desenvolvedor executar.
 
 ## Testes: como rodar
 
@@ -185,7 +185,7 @@ Valem para a máquina de desenvolvimento atual (Linux); confira se ainda se apli
 - Antes de testes no navegador que gravam dados, faça backup do banco de dev (`pg_dump`).
 - **Logins de teste** (só local, dos seeds): organizador `adminteste` / `adminteste`; jogadores
   `jogadorteste1..19` (inscritos na pelada de teste) e `rankingteste01..30` (sem inscrição em
-  pelada aberta), senha `Senhapadraoteste`. Superadmin `super`: a senha está no `.env`, peça ao Gabriel.
+  pelada aberta), senha `Senhapadraoteste`. Superadmin `super`: a senha está no `.env`, peça ao desenvolvedor.
   A pelada de dev pode estar encerrada ("Fim de papo"): para ver modais do ao vivo sem mexer em
   dados, use um screenshot de component test do Cypress.
 

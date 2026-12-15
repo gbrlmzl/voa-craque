@@ -10,7 +10,7 @@ Todo plano abre com o título, os dois blocos abaixo e um sumário:
 ~~~markdown
 # Plano: <funcionalidade>
 
-> **Para o Gabriel:** leia a seção [Decisões](#5-decisões). As opções recomendadas já vêm marcadas com `[x]`. Para escolher outra, mova o `x`. Se quiser algo diferente de todas, escreva embaixo da decisão. Os cenários BDD mostram como a funcionalidade vai se comportar na prática; se algum não bater com o que você imaginou, corrija o cenário, porque ele vira o critério de aceite.
+> **Para o desenvolvedor:** leia a seção [Decisões](#5-decisões). As opções recomendadas já vêm marcadas com `[x]`. Para escolher outra, mova o `x`. Se quiser algo diferente de todas, escreva embaixo da decisão. Os cenários BDD mostram como a funcionalidade vai se comportar na prática; se algum não bater com o que você imaginou, corrija o cenário, porque ele vira o critério de aceite.
 >
 > **Para quem executa:** este documento é a especificação. Siga as opções marcadas com `[x]` na seção 5. Os cenários BDD e o plano de testes são critérios de aceite: cada um precisa ser verdadeiro ao final. Se o código contradisser alguma premissa daqui, pare e pergunte antes de seguir por outro caminho. Detalhes de implementação que o documento não cobre, decida, siga e registre no relatório final.
 

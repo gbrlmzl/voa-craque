@@ -1,6 +1,6 @@
 ---
 name: escrever-plano
-description: Escreve o plano de uma funcionalidade do Voa Craque em docs/planos/plano-*.md, com pesquisa de mercado, documentação consultada, decisões com [x], cenários BDD e plano de testes. Use quando o Gabriel pedir um plano, uma especificação ou como faríamos uma funcionalidade.
+description: Escreve o plano de uma funcionalidade do Voa Craque em docs/planos/plano-*.md, com pesquisa de mercado, documentação consultada, decisões com [x], cenários BDD e plano de testes. Use quando o desenvolvedor pedir um plano, uma especificação ou como faríamos uma funcionalidade.
 argument-hint: "[funcionalidade]"
 model: opus
 effort: high
@@ -15,7 +15,7 @@ viu nada daqui. Não implemente nada nesta skill.
    funciona). Elas vão para a tabela "Tema / Onde / O que acontece" do plano. Para varrer muitos
    arquivos, chame o subagente `leitor-de-codigo` (Haiku) e leia você mesmo os trechos que ele
    apontar antes de tirar conclusões.
-2. **Perguntar o que muda a forma do plano.** Se uma resposta do Gabriel muda o problema ou o
+2. **Perguntar o que muda a forma do plano.** Se uma resposta do desenvolvedor muda o problema ou o
    escopo (não só a escolha entre opções), pergunte antes de escrever, com perguntas de múltipla
    escolha. O que é escolha entre opções vira uma decisão `D` com a recomendada marcada `[x]`.
 3. **Pesquisar o mercado.** Como produtos e bibliotecas consolidados resolvem o mesmo problema:
@@ -46,5 +46,5 @@ viu nada daqui. Não implemente nada nesta skill.
    - [ ] toda fonte tem link e toda biblioteca tem versão;
    - [ ] todo arquivo citado existe (`ls`);
    - [ ] cada decisão tem exatamente uma opção `[x]`.
-9. **Entregar:** diga ao Gabriel para revisar os `[x]` e os cenários e, depois, executar numa
+9. **Entregar:** diga ao desenvolvedor para revisar os `[x]` e os cenários e, depois, executar numa
    sessão nova com `/executar-plano docs/planos/plano-<assunto>.md`.

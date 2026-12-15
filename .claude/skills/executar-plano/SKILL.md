@@ -17,7 +17,7 @@ hooks:
 O plano é a especificação. Leia-o inteiro antes da primeira edição.
 
 1. **Decisões.** Liste cada decisão com a opção marcada: `grep -n '\[x\]' <plano>`. Leia também o
-   texto embaixo de cada decisão: o Gabriel às vezes escreve uma opção nova ali. Construa a partir
+   texto embaixo de cada decisão: o desenvolvedor às vezes escreve uma opção nova ali. Construa a partir
    dessa lista, nunca do "(recomendado)".
 2. **Premissas.** Confira no código as premissas do plano. Se alguma não vale mais, pare e pergunte.
    Para localizar código em muitos arquivos, use o subagente `leitor-de-codigo` (Haiku).
