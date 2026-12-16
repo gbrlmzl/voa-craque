@@ -1,0 +1,17 @@
+# Grafana + Tempo + coletor OTLP em uma imagem, SO PARA DESENVOLVIMENTO: serve para ver os traces
+# do app localmente sem enviar nada ao Grafana Cloud. Nao vai para producao.
+#
+# Uso:
+#   docker compose -f docker-compose.observabilidade.yml up -d
+#   (suba o app com OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf)
+#   Grafana em http://localhost:3001 (login admin / admin) -> Explore -> Tempo
+#   docker compose -f docker-compose.observabilidade.yml down
+# A porta 3000 e do container de dev do app, por isso o Grafana usa a 3001.
+name: voacraque-observabilidade
+
+services:
+  lgtm:
+    image: grafana/otel-lgtm:0.43.0
+    ports:
+      - "3001:3000"
+      - "4318:4318"
